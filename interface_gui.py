@@ -252,10 +252,9 @@ def Interface_05(panel_index=0):
     root = _page("NodeDetails", PAGE_SIZE, False, False)
     panel = PAGES_DATA[panel_index]
     first, last = int(panel["Starting Node"]), int(panel["Ending Node"])
-    saved_nodes = panel.get("Nodes", [])
-    if len(saved_nodes) != last - first + 1:
-        saved_nodes = []                       # node range changed: start fresh
-    font = ("Segoe UI", 10)
+    by_name = {node["Node"]: node for node in panel.get("Nodes", [])}
+    saved_nodes = [by_name.get(f"N{i:02d}", {}) for i in range(first, last + 1)]
+    font = ("Segoe UI", 10) 
     node_rows = []                             # one dict per node line
 
     # ---- validation ----------------------------------------------------

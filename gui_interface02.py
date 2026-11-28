@@ -22,7 +22,7 @@ def _read_widget(w):
     return _get_entry_value(w)
 
 
-def Interface_002(on_prev, on_next, page_size="760x600"):
+def new_proj(on_prev, on_next, page_size="760x600"):
     """Revision page. on_prev / on_next run after this window closes."""
     root = _page("CoverPageRevision", page_size, False, False)
     widgets = {}
@@ -133,4 +133,7 @@ def Interface_002(on_prev, on_next, page_size="760x600"):
     refresh_table()
     reset_form()
     return root
+
+def Interface_002(on_prev, on_next, page_size="760x600"):
+    return new_proj(on_prev, on_next, page_size)
 

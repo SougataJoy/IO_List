@@ -4,7 +4,7 @@ import tkinter as tk
 from lib_GUI import _page, _label
 
 
-def Interface_001(on_create):
+def welcome_page(on_create):
     """Welcome page. on_create runs after 'Create New Document' is clicked."""
     root = _page("WelcomePage", "460x460", False, False)
 
@@ -23,3 +23,6 @@ def Interface_001(on_create):
               padx=12, pady=6, command=create).pack(pady=20)
 
     return root
+
+def Interface_001(on_create):
+    return welcome_page(on_create)

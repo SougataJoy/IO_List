@@ -1,0 +1,68 @@
+{
+  "AC800M": {
+    "comm_card": "CI840",
+    "cards": {
+      "CI840": [
+        {"option": "None", "channels": 0, "type": "None"}
+      ],
+      "AI810": [
+        {"option": "AI-Uni", "channels": 8, "type": "AI"},
+        {"option": "AI-2W",  "channels": 8, "type": "AI"},
+        {"option": "AI-4W",  "channels": 8, "type": "AI"},
+        {"option": "RTD",    "channels": 8, "type": "RTD"},
+        {"option": "TC",     "channels": 8, "type": "TC"}
+      ],
+      "AI830": [
+        {"option": "RTD", "channels": 8, "type": "RTD"}
+      ],
+      "AI835": [
+        {"option": "TC", "channels": 8, "type": "TC"}
+      ],
+      "AO810": [
+        {"option": "AO", "channels": 8, "type": "AO"}
+      ],
+      "DI818": [
+        {"option": "DI",    "channels": 32, "type": "DI"},
+        {"option": "DIRly", "channels": 32, "type": "DI"}
+      ],
+      "DO818": [
+        {"option": "DORly", "channels": 32, "type": "DO"},
+        {"option": "DO",    "channels": 32, "type": "DO"}
+      ]
+    }
+  },
+  "AC500": {
+    "comm_card": "CI522",
+    "cards": {
+      "CI522": [
+        {"option": "DI/DO", "channels": 24, "type": "DI/DO",
+         "groups": [
+           {"type": "DI", "count": 8},
+           {"type": "DO", "count": 8},
+           {"type": "DC", "count": 8, "choices": ["DI", "DO"]}
+         ]}
+      ],
+      "AI523": [
+        {"option": "AI-Uni", "channels": 16, "type": "AI"},
+        {"option": "AI-2W",  "channels": 16, "type": "AI"},
+        {"option": "AI-4W",  "channels": 16, "type": "AI"},
+        {"option": "RTD",    "channels": 16, "type": "RTD"},
+        {"option": "TC",     "channels": 16, "type": "TC"}
+      ],
+      "AI531": [
+        {"option": "RTD", "channels": 8, "type": "RTD"}
+      ],
+      "AO523": [
+        {"option": "AO", "channels": 8, "type": "AO"}
+      ],
+      "DI524": [
+        {"option": "DI",    "channels": 32, "type": "DI"},
+        {"option": "DIRly", "channels": 32, "type": "DI"}
+      ],
+      "DO524": [
+        {"option": "DORly", "channels": 32, "type": "DO"},
+        {"option": "DO",    "channels": 32, "type": "DO"}
+      ]
+    }
+  }
+}

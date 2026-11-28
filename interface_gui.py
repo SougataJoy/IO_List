@@ -2,19 +2,17 @@
 
 """ Program for GUI """
 import os
-from tkinter import filedialog
-from excel_export import generate_excel 
-import tkinter as tk
-from tkinter import ttk
-from tkcalendar import DateEntry 
-#from typing import IO
-from lib_GUI import _page, _label, _add_placeholder, _get_entry_value, JCNoEntry
 import json
-from lib_GUI import (_page, _label, _add_placeholder, _get_entry_value,
+import tkinter as tk
+from tkinter import ttk, filedialog, messagebox
+from tkcalendar import DateEntry
+
+from excel_export import generate_excel
+from lib_GUI import (_page, _add_placeholder, _get_entry_value,
                      _set_entry_value, JCNoEntry, _nav_buttons)
-import re
-from datetime import date
-from tkinter import messagebox
+from revision_data import REV_DATA, revision_count, clear_revisions
+from gui_interface01 import Interface_001
+from gui_interface02 import Interface_002
 
 MIN_SLOT = 1
 MAX_SLOT = 12
@@ -29,7 +27,7 @@ BASE_DIR  = os.path.dirname(os.path.abspath(__file__))
 JSON_PATH = os.path.join(BASE_DIR, "document_data.json")
 LOGO_PATH = os.path.join(BASE_DIR, "logo.png")
 # root = _page("CoverPage", PAGE_SIZE, False, False)
-SAVED_DATA = {"rev": {}, "doc": {}}
+SAVED_DATA = {"doc": {}}
 
 def _read_widget(w):
     """Real value of any widget used on the pages."""
@@ -64,54 +62,6 @@ def save_to_file(path=JSON_PATH):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
 
-DESCRIPTION_OPTIONS = ["FOR APPROVAL", "AS BUILD"]
-# Revision Information:
-TABLE_REV_INFO = {
-    "Rev. No. :" : "R0",
-    "Date :" : "",
-    "Description :" : "",
-    "Prepared By :" : "SP",
-    "Approved By :" : "SR",
-    "Checked By :" : "PKR",
-    }
-
-# Same index in every list = same revision, oldest first.
-REV_DATA = {label: [] for label in TABLE_REV_INFO}
-
-# <<< CHANGE 1: "rev" removed, because REV_DATA replaces it
-SAVED_DATA = {"doc": {}}
-
-def revision_count():
-    return len(REV_DATA["Rev. No. :"])
-
-def add_revision(values):
-    """values = {'Rev. No. :': 'R3', 'Date :': ..., ...}"""
-    for label in REV_DATA:
-        REV_DATA[label].append(values.get(label, ""))
-
-def delete_revision(index):
-    for lst in REV_DATA.values():
-        del lst[index]
-
-def clear_revisions():
-    for lst in REV_DATA.values():
-        lst.clear()
-
-def set_revisions(rows):
-    """For your future 'load existing IO List' feature: rows = list of dicts, oldest first."""
-    clear_revisions()
-    for row in rows:
-        add_revision(row)
-
-def revision_rows_newest_first():
-    return [[REV_DATA[label][i] for label in REV_DATA]
-            for i in reversed(range(revision_count()))]
-
-def next_rev_no(last):
-    """'R3' -> 'R4'. Returns '' if the pattern is not letters+digits."""
-    m = re.match(r"^(\D*)(\d+)$", last or "")
-    return f"{m.group(1)}{int(m.group(2)) + 1}" if m else ""
-
 # Cover Page Information:
 TABLE_PRIMARY_INFO = {
     "DWG/DOC TITLE :" : "IO LIST",
@@ -128,147 +78,19 @@ TABLE_PRIMARY_INFO = {
     "CUSTOMER PROJECT CODE :" : "-NIL-"
     }
 
+def start_new_document():
+    clear_revisions()
+    SAVED_DATA["doc"].clear()
+    PAGES_DATA.clear()
+    Interface_02().mainloop()
+
 def Interface_01():
-    root = _page("WelcomePage", "460x460", False, False)
-
-    # Callback to close Interface_01 and launch Interface_02
-    def open_interface_02():
-        clear_revisions()
-        SAVED_DATA["doc"].clear()
-        PAGES_DATA.clear()
-        root.destroy()
-        Interface_02().mainloop()
-
-    # Main Title
-    _label(root, "Welcome to the IO List Preparation Tool", 
-           font=("Segoe UI", 12, "bold"), anchor="center", 
-           pack={"pady": 10})
-    # Button to navigate to the next page
-    btn_next = tk.Button(
-        root,
-        text="Create New Document",
-        bg="green",
-        fg="white",
-        activebackground="green",
-        activeforeground="white",
-        font=("Times New Roman", 12, "bold"),
-        padx=12,
-        pady=6,
-        command=open_interface_02
-    )
-    btn_next.pack(pady=20)
-
- 
-    return root
+    return Interface_001(start_new_document)
 
 def Interface_02():
-    root = _page("CoverPageRevision", PAGE_SIZE, False, False)      # <<< CHANGE 4: taller window
-    widgets = {}
-
-    # ---- helpers -------------------------------------------------------
-    def refresh_table():
-        tree.delete(*tree.get_children())
-        for row in revision_rows_newest_first():            # newest on top
-            tree.insert("", "end", values=row)
-
-    def reset_form():
-        """Prepare the form for the NEXT revision."""
-        n = revision_count()
-        if not n:
-            return                                          # first time: defaults stay
-        last = {label: REV_DATA[label][-1] for label in REV_DATA}
-        for label, w in widgets.items():
-            if label == "Rev. No. :":
-                _set_entry_value(w, next_rev_no(last[label]))
-            elif label == "Date :":
-                w.set_date(date.today())
-            elif label == "Description :":
-                w.set(last[label])
-            else:
-                _set_entry_value(w, last[label])            # names copied from last row
-
-    def on_add():
-        values = {label: (_read_widget(w) or TABLE_REV_INFO[label])
-                  for label, w in widgets.items()}
-        if values["Rev. No. :"] in REV_DATA["Rev. No. :"]:
-            messagebox.showwarning("Revision",
-                                   f"{values['Rev. No. :']} already exists.")
-            return
-        add_revision(values)
-        refresh_table()
-        reset_form()
-
-    def on_delete():
-        sel = tree.selection()
-        if not sel:
-            messagebox.showinfo("Revision", "Select a row in the table first.")
-            return
-        # table is shown newest first, data is stored oldest first
-        delete_revision(revision_count() - 1 - tree.index(sel[0]))
-        refresh_table()
-        reset_form()
-
-    def open_interface_01():
-        root.destroy()
-        Interface_01().mainloop()
-
-    def open_interface_03():
-        if revision_count() == 0:
-            on_add()
-        root.destroy()
-        Interface_03().mainloop()
-
-    # ---- layout --------------------------------------------------------
-    container = tk.Frame(root)
-    container.pack(side="top", pady=(20, 0))
-
-    tk.Label(container, text="Details of the Revision",
-             font=("Segoe UI", 12, "bold"), anchor="center"
-             ).grid(row=0, column=0, columnspan=2, sticky="ew", pady=10)
-
-    # Form for one revision
-    for i, (label_text, default_value) in enumerate(TABLE_REV_INFO.items(), start=1):
-        tk.Label(container, text=label_text,
-                 font=("Segoe UI", 10), anchor="w"
-                 ).grid(row=i, column=0, sticky="w", padx=(20, 5), pady=3)
-
-        if label_text == "Date :":
-            entry = DateEntry(container, width=43,
-                              date_pattern="dd.mm.yyyy")
-        elif label_text == "Description :":
-            entry = ttk.Combobox(container, values=DESCRIPTION_OPTIONS,
-                                 font=("Segoe UI", 10), width=43, state="readonly")
-            entry.current(0)
-        else:
-            entry = tk.Entry(container, font=("Segoe UI", 10), width=45)
-            _add_placeholder(entry, default_value)
-        widgets[label_text] = entry
-        entry.grid(row=i, column=1, sticky="w", padx=(5, 20), pady=3)
-
-    # Add / Delete buttons
-    r = len(TABLE_REV_INFO) + 1
-    bar = tk.Frame(container)
-    bar.grid(row=r, column=0, columnspan=2, sticky="e", padx=20, pady=8)
-    tk.Button(bar, text="Add Revision", bg="green", fg="white",
-              font=("Segoe UI", 10, "bold"), command=on_add).pack(side="left", padx=5)
-    tk.Button(bar, text="Delete Selected", bg="firebrick", fg="white",
-              font=("Segoe UI", 10, "bold"), command=on_delete).pack(side="left", padx=5)
-
-    # Revision table (like the lower part of your Excel cover page)
-    cols = [f"c{i}" for i in range(len(TABLE_REV_INFO))]
-    tree = ttk.Treeview(container, columns=cols, show="headings", height=6)
-    widths = [70, 100, 150, 110, 110, 110]
-    for c, label, wd in zip(cols, TABLE_REV_INFO, widths):
-        tree.heading(c, text=label.replace(" :", "").upper())   # REV. NO., DATE, ...
-        tree.column(c, width=wd, anchor="center")
-    tree.grid(row=r + 1, column=0, columnspan=2, padx=20, pady=5)
-
-    # Navigation
-    _nav_buttons(root, open_interface_01, open_interface_03)
-
-    refresh_table()
-    reset_form()
-    return root
+    return Interface_002(on_prev=lambda: Interface_01().mainloop(),
+                         on_next=lambda: Interface_03().mainloop(),
+                         page_size=PAGE_SIZE)
 
 def Interface_03():
     root = _page("CoverPageDetails", PAGE_SIZE, False, False)
@@ -341,7 +163,11 @@ def Interface_04():
                 for n, s, e in rows]                                     # <<< CHANGE 1: Cluster removed
 
     def save_pages():
-        PAGES_DATA[:] = snapshot()
+        new_pages = snapshot()
+        for old, new in zip(PAGES_DATA, new_pages):
+            if "Nodes" in old:
+                new["Nodes"] = old["Nodes"]    # keep node/cluster data
+        PAGES_DATA[:] = new_pages
 
     # Callback to close Interface_04 and launch Interface_03
     def open_interface_03():
@@ -650,7 +476,7 @@ def Interface_06():
     # Callback to close Interface_06 and launch Interface_05
     def open_interface_05():
         root.destroy()
-        Interface_05().mainloop()
+        Interface_05(len(PAGES_DATA) - 1).mainloop()    # last panel
 
 
     def on_generate():

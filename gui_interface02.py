@@ -5,8 +5,11 @@ from tkinter import ttk, messagebox
 from datetime import date
 from tkcalendar import DateEntry
 
-from lib_GUI import (_page, _add_placeholder, _get_entry_value,
-                     _set_entry_value, _nav_buttons)
+from lib_GUI import (_page, 
+                     _add_placeholder, 
+                     _get_entry_value,
+                     _set_entry_value, 
+                     _nav_buttons)
 from revision_data import (TABLE_REV_INFO, DESCRIPTION_OPTIONS, REV_DATA,
                            revision_count, add_revision, delete_revision,
                            revision_rows_newest_first, next_rev_no)

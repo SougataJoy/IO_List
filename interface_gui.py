@@ -13,6 +13,7 @@ from lib_GUI import (_page, _add_placeholder, _get_entry_value,
 from revision_data import REV_DATA, revision_count, clear_revisions
 from gui_interface01 import Interface_001
 from gui_interface02 import Interface_002
+from gui_interface03 import Interface_003
 
 MIN_SLOT = 1
 MAX_SLOT = 12
@@ -92,53 +93,27 @@ def Interface_02():
                          on_next=lambda: Interface_03().mainloop(),
                          page_size=PAGE_SIZE)
 
+
 def Interface_03():
-    root = _page("CoverPageDetails", PAGE_SIZE, False, False)
 
-    # Callback to close Interface_03 and launch Interface_02
-    def open_interface_02():
-        _save_page("doc", widgets)
-        root.destroy()
-        Interface_02().mainloop()
+    return Interface_003(
+        on_prev=lambda: Interface_02().mainloop(),
 
-    # Callback to close Interface_03 and launch Interface_04
-    def open_interface_04():
-        _save_page("doc", widgets)
-        save_to_file()
-        root.destroy()
-        Interface_04().mainloop()
-    
-    container = tk.Frame(root)
-    container.pack(side="top", pady=(20, 0))
+        on_next=go_to_interface_04,
 
-    # Main Title
-    tk.Label(container, text="Cover Page Details",
-             font=("Segoe UI", 12, "bold"), anchor="center"
-             ).grid(row=0, column=0, columnspan=2, sticky="ew", pady=10)
-    
-    widgets = {}
+        primary_info=TABLE_PRIMARY_INFO,
 
-    # Input Table for Document Details
-    for i, (label_text, default_value) in enumerate(
-        TABLE_PRIMARY_INFO.items(), start=1):   # start=1: row 0 is the title
-        tk.Label(container, text=label_text,
-                 font=("Segoe UI", 10), anchor="w"
-                 ).grid(row=i, column=0, sticky="w", padx=(20, 5), pady=3)
+        saved_data=SAVED_DATA,
 
-        if label_text == "JC NO :":
-            entry = JCNoEntry(container)
-            jc_widget = entry              # keep a reference for validation/saving
-        else:
-            entry = tk.Entry(container, font=("Segoe UI", 10), width=45)
-            _add_placeholder(entry, default_value)
-        widgets[label_text] = entry
-        _restore_widget(entry, SAVED_DATA["doc"].get(label_text))
-        if label_text == "Rev. No. :" and revision_count():
-            _set_entry_value(entry, REV_DATA["Rev. No. :"][-1])      # <<< CHANGE 5
-        entry.grid(row=i, column=1, sticky="w", padx=(20, 5), pady=3)
+        page_size=PAGE_SIZE
+    )
 
-    _nav_buttons(root, open_interface_02, open_interface_04)
-    return root
+
+def go_to_interface_04():
+
+    save_to_file()
+    Interface_04().mainloop()
+
 
 def Interface_04():
     root = _page("DocumentDetails", PAGE_SIZE, False, False)

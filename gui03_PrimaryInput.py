@@ -1,47 +1,18 @@
-
-# gui_interface03.py
+#   gui03_PrimaryInput.py
 
 import tkinter as tk
-from tkinter import ttk
-from tkcalendar import DateEntry
 
 from lib_GUI import (
     _page,
     _add_placeholder,
-    _get_entry_value,
     _set_entry_value,
+    _read_widget,
+    _restore_widget,
+    _switch_page,
     JCNoEntry,
     _nav_buttons
 )
 from revision_data import REV_DATA, revision_count
-
-def _read_widget(w):
-    """Read the actual value from the widget."""
-
-    if isinstance(w, (JCNoEntry, DateEntry, ttk.Combobox)):
-        return w.get()
-
-    return _get_entry_value(w)
-
-
-def _restore_widget(w, value):
-    """Restore previously saved widget value."""
-
-    if not value:
-        return
-
-    if isinstance(w, JCNoEntry):
-        w.set(value)
-
-    elif isinstance(w, DateEntry):
-        w.set_date(value)
-
-    elif isinstance(w, ttk.Combobox):
-        w.set(value)
-
-    else:
-        _set_entry_value(w, value)
-
 
 def primary_input(on_prev, on_next, primary_info,
                   saved_data, page_size="760x600"):
@@ -55,14 +26,12 @@ def primary_input(on_prev, on_next, primary_info,
     # Previous Interface
     def open_interface_02():
         save_page()
-        root.destroy()
-        on_prev()
+        _switch_page(root, on_prev)
 
     # Next Interface
     def open_interface_04():
         save_page()
-        root.destroy()
-        on_next()
+        _switch_page(root, on_next)
 
     container = tk.Frame(root)
     container.pack(side="top", pady=(20, 0))
@@ -129,4 +98,3 @@ def Interface_003(on_prev, on_next, primary_info,
                   saved_data, page_size="760x600"):
     return primary_input(on_prev, on_next, primary_info,
                          saved_data, page_size)
-

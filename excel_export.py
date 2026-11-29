@@ -1,11 +1,18 @@
 #   excel_export.py
 
-import json
+"""Everything about the Excel file: create, reopen, save. No GUI code in here."""
 import os
+from datetime import date
 
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Border, Font, Side
 from openpyxl.worksheet.properties import PageSetupProperties
+
+from json_export import BASE_DIR, ensure_folder, load_json, delete_json
+
+EXCEL_DIR = os.path.join(BASE_DIR, "Excel_Files")     # folder for Excel files
+
+SHEET_NAME = "CoverPage"
 
 THIN = Side(style="thin")
 
@@ -31,12 +38,19 @@ def _outline(ws, r1, c1, r2, c2):
                 bottom=THIN if r == r2 else None)
 
 
-def _build(data, logo_path):
+def _short_name(label):
+    """'VENDOR :    M/s.' -> 'VENDOR'"""
+    return label.split(":")[0].strip().rstrip(".")
+
+
+# ---------------------------------------------------------------- create
+def create_workbook(data, logo_path=None):
+    """Builds a new workbook from data = {'rev': ..., 'doc': ...}."""
     rev, doc = data["rev"], data["doc"]
 
     wb = Workbook()
     ws = wb.active
-    ws.title = "CoverPage"
+    ws.title = SHEET_NAME
     ws.sheet_view.showGridLines = False
     for col, width in zip("ABCDEFGH", [3, 14, 14, 24, 20, 20, 20, 3]):
         ws.column_dimensions[col].width = width
@@ -57,7 +71,7 @@ def _build(data, logo_path):
     for label, value in doc.items():
         if label == "Rev. No. :":      # shown inside the first row instead
             continue
-        name = label.split(":")[0].strip().rstrip(".")   # 'VENDOR :    M/s.' -> 'VENDOR'
+        name = _short_name(label)
         if name == "VENDOR" and not value.upper().startswith("M/S"):
             value = "M/s. " + value
         first = (row == 6)
@@ -110,12 +124,69 @@ def _build(data, logo_path):
     return wb
 
 
+# ---------------------------------------------------------------- save
+def save_workbook(wb, xlsx_path):
+    """Raises PermissionError if that file is open in Excel/WPS."""
+    ensure_folder(os.path.dirname(os.path.abspath(xlsx_path)))
+    wb.save(xlsx_path)
+
+
+# ---------------------------------------------------------------- reopen
+def open_workbook(xlsx_path):
+    """Opens an existing Excel file (to read or edit it)."""
+    return load_workbook(xlsx_path)
+
+
+def _text(value):
+    """Cell value as text (a date retyped in Excel becomes dd.mm.yyyy)."""
+    if value is None:
+        return ""
+    if isinstance(value, date):
+        return value.strftime("%d.%m.%Y")
+    return str(value).strip()
+
+
+def read_excel(xlsx_path, primary_info):
+    """Reads a cover page made by this tool back into
+    {'rev': {label: [oldest ... newest]}, 'doc': {label: value}}.
+    primary_info = the cover-page table (TABLE_PRIMARY_INFO)."""
+    wb = open_workbook(xlsx_path)
+    if SHEET_NAME not in wb.sheetnames:
+        raise ValueError(f"No '{SHEET_NAME}' sheet in this file.")
+    ws = wb[SHEET_NAME]
+
+    header_row = next((r for r in range(1, ws.max_row + 1)
+                       if _text(ws.cell(r, 2).value) == REV_COLUMNS[0][1]), None)
+    if header_row is None:
+        raise ValueError("Revision table not found in this file.")
+
+    # cover-page table
+    labels = {_short_name(label): label for label in primary_info}
+    doc = {}
+    for r in range(6, header_row):
+        name = _short_name(_text(ws.cell(r, 2).value))
+        if name in labels:
+            value = _text(ws.cell(r, 5).value)
+            if name == "VENDOR" and value.upper().startswith("M/S."):
+                value = value[4:].strip()
+            doc[labels[name]] = value
+    doc["Rev. No. :"] = _text(ws.cell(6, 7).value).partition(":")[2].strip()
+
+    # revision table: the oldest revision sits just above the header
+    rev = {key: [] for key, _ in REV_COLUMNS}
+    r = header_row - 1
+    while r > 0 and _text(ws.cell(r, 2).value):
+        for col, (key, _) in enumerate(REV_COLUMNS, start=2):
+            rev[key].append(_text(ws.cell(r, col).value))
+        r -= 1
+
+    return {"rev": rev, "doc": doc}
+
+
+# ---------------------------------------------------------------- JSON -> Excel
 def generate_excel(json_path, xlsx_path, logo_path=None):
     """Creates the Excel file, then deletes the JSON (only if the save worked)."""
-    with open(json_path, encoding="utf-8") as f:
-        data = json.load(f)
-    wb = _build(data, logo_path)
-    wb.save(xlsx_path)        # raises PermissionError if that file is open in Excel/WPS
-    os.remove(json_path)      # reached only after a successful save
-
-
+    data = load_json(json_path)
+    wb = create_workbook(data, logo_path)
+    save_workbook(wb, xlsx_path)
+    delete_json(json_path)    # reached only after a successful save

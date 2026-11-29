@@ -1,13 +1,13 @@
 # io_cards.py
 
 """ Reads the IO card catalogue (IO_Cards_Store.json). No GUI code in here. """
-import json
 import os
+
+from json_export import load_json
 
 CARDS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "IO_Cards_Store.json")
 
-with open(CARDS_PATH, encoding="utf-8") as _f:
-    CARDS = json.load(_f)
+CARDS = load_json(CARDS_PATH)
 
 
 def io_types():

@@ -35,75 +35,12 @@
   },
   "pages": [
     {
-      "Panel Name": "IOP1",
+      "Panel Name": "",
       "Starting Node": "1",
-      "Ending Node": "10",
+      "Ending Node": "1",
       "Nodes": [
         {
           "Node": "N01",
-          "Starting Slot": "1",
-          "Ending Slot": "1",
-          "No of Cl.": 0,
-          "Clusters": []
-        },
-        {
-          "Node": "N02",
-          "Starting Slot": "1",
-          "Ending Slot": "1",
-          "No of Cl.": 0,
-          "Clusters": []
-        },
-        {
-          "Node": "N03",
-          "Starting Slot": "1",
-          "Ending Slot": "1",
-          "No of Cl.": 0,
-          "Clusters": []
-        },
-        {
-          "Node": "N04",
-          "Starting Slot": "1",
-          "Ending Slot": "1",
-          "No of Cl.": 0,
-          "Clusters": []
-        },
-        {
-          "Node": "N05",
-          "Starting Slot": "1",
-          "Ending Slot": "1",
-          "No of Cl.": 0,
-          "Clusters": []
-        },
-        {
-          "Node": "N06",
-          "Starting Slot": "1",
-          "Ending Slot": "1",
-          "No of Cl.": 0,
-          "Clusters": []
-        },
-        {
-          "Node": "N07",
-          "Starting Slot": "1",
-          "Ending Slot": "1",
-          "No of Cl.": 0,
-          "Clusters": []
-        },
-        {
-          "Node": "N08",
-          "Starting Slot": "1",
-          "Ending Slot": "1",
-          "No of Cl.": 0,
-          "Clusters": []
-        },
-        {
-          "Node": "N09",
-          "Starting Slot": "1",
-          "Ending Slot": "1",
-          "No of Cl.": 0,
-          "Clusters": []
-        },
-        {
-          "Node": "N10",
           "Starting Slot": "1",
           "Ending Slot": "1",
           "No of Cl.": 0,
@@ -112,26 +49,26 @@
       ]
     },
     {
-      "Panel Name": "IOP2",
-      "Starting Node": "2",
-      "Ending Node": "4",
+      "Panel Name": "",
+      "Starting Node": "1",
+      "Ending Node": "1",
       "Nodes": [
         {
-          "Node": "N02",
+          "Node": "N01",
           "Starting Slot": "1",
           "Ending Slot": "1",
           "No of Cl.": 0,
           "Clusters": []
-        },
+        }
+      ]
+    },
+    {
+      "Panel Name": "",
+      "Starting Node": "1",
+      "Ending Node": "1",
+      "Nodes": [
         {
-          "Node": "N03",
-          "Starting Slot": "1",
-          "Ending Slot": "1",
-          "No of Cl.": 0,
-          "Clusters": []
-        },
-        {
-          "Node": "N04",
+          "Node": "N01",
           "Starting Slot": "1",
           "Ending Slot": "1",
           "No of Cl.": 0,

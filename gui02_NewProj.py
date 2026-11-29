@@ -1,25 +1,15 @@
-#   gui_interface02.py
+#   gui02_NewProj.py
 
 import tkinter as tk
 from tkinter import ttk, messagebox
 from datetime import date
 from tkcalendar import DateEntry
 
-from lib_GUI import (_page, 
-                     _add_placeholder, 
-                     _get_entry_value,
-                     _set_entry_value, 
-                     _nav_buttons)
+from lib_GUI import (_page, _add_placeholder, _set_entry_value,
+                     _read_widget, _nav_buttons, _switch_page)
 from revision_data import (TABLE_REV_INFO, DESCRIPTION_OPTIONS, REV_DATA,
                            revision_count, add_revision, delete_revision,
                            revision_rows_newest_first, next_rev_no)
-
-
-def _read_widget(w):
-    """Real value of a widget on this page."""
-    if isinstance(w, (DateEntry, ttk.Combobox)):
-        return w.get()
-    return _get_entry_value(w)
 
 
 def new_proj(on_prev, on_next, page_size="760x600"):
@@ -71,16 +61,14 @@ def new_proj(on_prev, on_next, page_size="760x600"):
         reset_form()
 
     def go_prev():
-        root.destroy()
-        on_prev()
+        _switch_page(root, on_prev)
 
     def go_next():
         if revision_count() == 0:
             on_add()
         if revision_count() == 0:
             return
-        root.destroy()
-        on_next()
+        _switch_page(root, on_next)
 
     # ---- layout --------------------------------------------------------
     container = tk.Frame(root)
@@ -136,4 +124,3 @@ def new_proj(on_prev, on_next, page_size="760x600"):
 
 def Interface_002(on_prev, on_next, page_size="760x600"):
     return new_proj(on_prev, on_next, page_size)
-

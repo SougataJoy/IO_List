@@ -1,0 +1,150 @@
+{
+  "rev": {
+    "Rev. No. :": [
+      "R0"
+    ],
+    "Date :": [
+      "29.11.2026"
+    ],
+    "Description :": [
+      "FOR APPROVAL"
+    ],
+    "Prepared By :": [
+      "SP"
+    ],
+    "Approved By :": [
+      "SR"
+    ],
+    "Checked By :": [
+      "PKR"
+    ]
+  },
+  "doc": {
+    "DWG/DOC TITLE :": "IO LIST",
+    "Rev. No. :": "R0",
+    "PROJECT NAME :": "Project Name",
+    "CLIENT :": "Client",
+    "END USER :": "End User",
+    "VENDOR :    M/s.": "Subtleweigh Electric (I) Pvt. Ltd.",
+    "PO REFERENCE :": "PO Reference",
+    "JC NO :": "PEI 0000 - 000",
+    "PACKAGE NAME :": "-NIL-",
+    "REFERENCE CLIENT DOC. NAME / NO. :": "-NIL-",
+    "REFERENCE VENDOR DOCUMENT NO :": "-NIL-",
+    "CUSTOMER PROJECT CODE :": "-NIL-"
+  },
+  "pages": [
+    {
+      "Panel Name": "IOP1",
+      "Starting Node": "1",
+      "Ending Node": "10",
+      "Nodes": [
+        {
+          "Node": "N01",
+          "Starting Slot": "1",
+          "Ending Slot": "5",
+          "No of Cl.": 0,
+          "Clusters": []
+        },
+        {
+          "Node": "N02",
+          "Starting Slot": "1",
+          "Ending Slot": "4",
+          "No of Cl.": 0,
+          "Clusters": []
+        },
+        {
+          "Node": "N03",
+          "Starting Slot": "1",
+          "Ending Slot": "6",
+          "No of Cl.": 0,
+          "Clusters": []
+        },
+        {
+          "Node": "N04",
+          "Starting Slot": "1",
+          "Ending Slot": "7",
+          "No of Cl.": 0,
+          "Clusters": []
+        },
+        {
+          "Node": "N05",
+          "Starting Slot": "1",
+          "Ending Slot": "7",
+          "No of Cl.": 0,
+          "Clusters": []
+        },
+        {
+          "Node": "N06",
+          "Starting Slot": "1",
+          "Ending Slot": "2",
+          "No of Cl.": 0,
+          "Clusters": []
+        },
+        {
+          "Node": "N07",
+          "Starting Slot": "1",
+          "Ending Slot": "8",
+          "No of Cl.": 0,
+          "Clusters": []
+        },
+        {
+          "Node": "N08",
+          "Starting Slot": "1",
+          "Ending Slot": "9",
+          "No of Cl.": 0,
+          "Clusters": []
+        },
+        {
+          "Node": "N09",
+          "Starting Slot": "1",
+          "Ending Slot": "10",
+          "No of Cl.": 0,
+          "Clusters": []
+        },
+        {
+          "Node": "N10",
+          "Starting Slot": "1",
+          "Ending Slot": "2",
+          "No of Cl.": 0,
+          "Clusters": []
+        }
+      ]
+    },
+    {
+      "Panel Name": "IOP2",
+      "Starting Node": "2",
+      "Ending Node": "5",
+      "Nodes": [
+        {
+          "Node": "N02",
+          "Starting Slot": "1",
+          "Ending Slot": "1",
+          "No of Cl.": 0,
+          "Clusters": []
+        },
+        {
+          "Node": "N03",
+          "Starting Slot": "1",
+          "Ending Slot": "1",
+          "No of Cl.": 0,
+          "Clusters": []
+        },
+        {
+          "Node": "N04",
+          "Starting Slot": "1",
+          "Ending Slot": "1",
+          "No of Cl.": 0,
+          "Clusters": []
+        },
+        {
+          "Node": "N05",
+          "Starting Slot": "1",
+          "Ending Slot": "1",
+          "No of Cl.": 0,
+          "Clusters": []
+        }
+      ]
+    }
+  ]
+}

@@ -5,9 +5,20 @@
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 from tkinter import simpledialog, colorchooser
+from tkcalendar import DateEntry
 
 DEFAULT_FONT = ("Segoe UI", 10)
 TITLE_FONT = ("Segoe UI", 12, "bold")
+
+# Settings shared by several pages
+PAGE_SIZE = "760x600"
+MAX_PAGES = 10
+MIN_NODE = 0
+MAX_NODE = 32
+MIN_SLOT = 1
+MAX_SLOT = 12
+MAX_CLUSTERS = 7
+DEFAULT_NODE = "1"
 
 
 
@@ -240,3 +251,82 @@ def _nav_buttons(root, on_prev=None, on_next=None):
     if on_next:
         make("next>", on_next).place(relx=1.0, rely=1.0, x=-30, y=-25, anchor="se")
 
+# ----------------------------------------------------------
+# Read / restore the value of any widget used on the pages
+# ----------------------------------------------------------
+def _read_widget(w):
+    """Real value of a widget ('' if only the placeholder is showing)."""
+    if isinstance(w, (JCNoEntry, DateEntry, ttk.Combobox)):
+        return w.get()
+    return _get_entry_value(w)
+
+
+def _restore_widget(w, value):
+    """Puts a previously saved value back into a widget."""
+    if not value:
+        return
+    if isinstance(w, (JCNoEntry, ttk.Combobox)):
+        w.set(value)
+    elif isinstance(w, DateEntry):
+        w.set_date(value)
+    else:
+        _set_entry_value(w, value)
+
+# ----------------------------------------------------------
+# Number boxes (node and slot numbers)
+# ----------------------------------------------------------
+def _digits_ok(proposed, max_len, min_value=None, max_value=None,
+               leading_zero=True):
+    """Key validation: digits only, limited length and (optional) value range."""
+    if proposed == "":
+        return True                                # allow clearing while typing
+    if not (proposed.isascii() and proposed.isdigit() and len(proposed) <= max_len):
+        return False
+    if not leading_zero and proposed.startswith("0"):
+        return False
+    if min_value is not None and int(proposed) < min_value:
+        return False
+    return max_value is None or int(proposed) <= max_value
+
+
+def _default_when_empty(box, default=DEFAULT_NODE):
+    """An empty box goes back to 'default' when it is left."""
+    def on_leave(_event):
+        if not box.get().strip():
+            box.insert(0, default)
+    box.bind("<FocusOut>", on_leave, add="+")
+
+
+def _range_ok(start, end):
+    """True if either box is empty, or Ending >= Starting."""
+    sv, ev = start.get(), end.get()
+    return sv == "" or ev == "" or int(ev) >= int(sv)
+
+
+def _mark_range(start, end):
+    """Ending box turns light red while the range is wrong."""
+    end.config(bg="white" if _range_ok(start, end) else "#ffb3b3")
+
+
+def _link_range(start, end):
+    """Re-checks the range whenever either box is edited or left."""
+    for box in (start, end):
+        for event in ("<KeyRelease>", "<FocusOut>"):
+            box.bind(event, lambda ev: _mark_range(start, end), add="+")
+    _mark_range(start, end)
+
+# ----------------------------------------------------------
+# Buttons and page switching
+# ----------------------------------------------------------
+def _green_button(parent, text, command):
+    """Large green action button (not placed: call .pack() or .grid())."""
+    return tk.Button(parent, text=text, bg="green", fg="white",
+                     activebackground="green", activeforeground="white",
+                     font=("Times New Roman", 12, "bold"),
+                     padx=12, pady=6, command=command)
+
+
+def _switch_page(root, open_page):
+    """Closes the current window, then opens the next one."""
+    root.destroy()
+    open_page()

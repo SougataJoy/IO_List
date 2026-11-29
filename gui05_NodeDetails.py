@@ -2,11 +2,11 @@
 #gui05_NodeDetails.py
 
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import ttk
 
-from lib_GUI import (_page, _nav_buttons, _switch_page, _digits_ok,
-                     _default_when_empty, _range_ok, _link_range, PAGE_SIZE,
-                     MIN_SLOT, MAX_SLOT, MAX_CLUSTERS, DEFAULT_NODE)
+from lib_GUI import (_page, _nav_buttons, _switch_page, _link_range,
+                     _labeled_box, _number_box, _readonly_box, _check_ranges,
+                     PAGE_SIZE, MIN_SLOT, MAX_SLOT, MAX_CLUSTERS, DEFAULT_NODE)
 
 
 def NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
@@ -22,36 +22,6 @@ def NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
     font = ("Segoe UI", 10) 
     node_rows = []                             # one dict per node line
 
-    # ---- validation ----------------------------------------------------
-    def slot_ok(proposed):
-        """Digits only, no leading zero, value between MIN_SLOT and MAX_SLOT."""
-        return _digits_ok(proposed, len(str(MAX_SLOT)), MIN_SLOT, MAX_SLOT,
-                          leading_zero=False)
-    vcmd = (root.register(slot_ok), "%P")
-
-    def slot_box(parent, value):
-        box = tk.Entry(parent, font=font, width=5, justify="center",
-                       validate="key", validatecommand=vcmd)
-        if str(value).isdigit():
-            value = str(min(max(int(value), MIN_SLOT), MAX_SLOT))
-        box.insert(0, value)
-        _default_when_empty(box)
-        return box
-
-    def start_box(parent):
-        """Starting Slot is always 1: shown in a read-only box."""
-        box = tk.Entry(parent, font=font, width=5, justify="center",
-                       readonlybackground="white")
-        box.insert(0, str(MIN_SLOT))
-        box.config(state="readonly")
-        return box
-
-    def name_box(parent, value, width):
-        box = tk.Entry(parent, font=font, width=width, justify="center",
-                       readonlybackground="white")
-        box.insert(0, value)
-        box.config(state="readonly")           # names follow the N01 / N01C01 pattern
-        return box
 
     # ---- one node line (+ its cluster lines) --------------------------------
     def add_node(node_no, saved):
@@ -63,14 +33,14 @@ def NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
         cl_frame = tk.Frame(frame)             # cluster lines are drawn here
         cl_frame.pack(anchor="w")
 
-        tk.Label(main, text="Node:", font=font).pack(side="left")
-        name_box(main, name, 7).pack(side="left", padx=(3, 12))
-        tk.Label(main, text="Starting Slot:", font=font).pack(side="left")
-        s = start_box(main)
-        s.pack(side="left", padx=(3, 12))
-        tk.Label(main, text="Ending Slot:", font=font).pack(side="left")
-        e = slot_box(main, saved.get("Ending Slot", DEFAULT_NODE))
-        e.pack(side="left", padx=(3, 12))
+        _labeled_box(main, "Node:", _readonly_box(main, name, 7))
+
+        s = _readonly_box(main, MIN_SLOT, 5)
+        _labeled_box(main, "Starting Slot:", s)
+
+        e = _number_box(main, saved.get("Ending Slot", DEFAULT_NODE),
+                        MIN_SLOT, MAX_SLOT, 5, leading_zero=False)
+        _labeled_box(main, "Ending Slot:", e)
         _link_range(s, e)
 
         saved_cl = saved.get("Clusters", [])
@@ -89,14 +59,14 @@ def NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
             line = tk.Frame(cl_frame)
             tk.Label(line, text=f"Node: {name}", font=font, width=11, anchor="w"
                      ).pack(side="left", padx=(0, 4))
-            tk.Label(line, text="Cluster:", font=font).pack(side="left")
-            name_box(line, cname, 9).pack(side="left", padx=(3, 12))
-            tk.Label(line, text="Starting Slot:", font=font).pack(side="left")
-            cs = start_box(line)
-            cs.pack(side="left", padx=(3, 12))
-            tk.Label(line, text="Ending Slot:", font=font).pack(side="left")
-            ce = slot_box(line, old.get("Ending Slot", DEFAULT_NODE))
-            ce.pack(side="left", padx=(3, 12))
+            _labeled_box(line, "Cluster:", _readonly_box(line, cname, 9))
+
+            cs = _readonly_box(line, MIN_SLOT, 5)
+            _labeled_box(line, "Starting Slot:", cs)
+
+            ce = _number_box(line, old.get("Ending Slot", DEFAULT_NODE),
+                             MIN_SLOT, MAX_SLOT, 5, leading_zero=False)
+            _labeled_box(line, "Ending Slot:", ce)
             _link_range(cs, ce)
             return {"name": cname, "line": line, "s": cs, "e": ce}
 
@@ -152,14 +122,13 @@ def NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
         panel["Nodes"] = collect()
         on_save()
 
-    def first_bad_range():
+    def range_items():
+        items = []
         for r in node_rows:
-            if not _range_ok(r["s"], r["e"]):
-                return r["e"], r["name"]
+            items.append((r["s"], r["e"], r["name"]))
             for c in r["clusters"][:int(r["ncl"].get())]:
-                if not _range_ok(c["s"], c["e"]):
-                    return c["e"], c["name"]
-        return None
+                items.append((c["s"], c["e"], c["name"]))
+        return items
 
     def open_panel(index):
         NodeDetails(index, on_prev, on_next, pages_data, on_save,
@@ -173,14 +142,8 @@ def NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
             _switch_page(root, lambda: open_panel(panel_index - 1))
 
     def go_next():
-        bad = first_bad_range()
-        if bad:
-            box, where = bad
-            messagebox.showwarning("Slot range",
-                                   f"{where}: Ending Slot must be greater than or equal "
-                                   f"to Starting Slot.")
-            box.focus_set()
-            return                              # stay on this page
+        if not _check_ranges(range_items(), "Slot"):
+            return
         save()
         if panel_index + 1 < len(pages_data):
             _switch_page(root, lambda: open_panel(panel_index + 1))

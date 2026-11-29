@@ -10,6 +10,7 @@ from lib_GUI import (
     _restore_widget,
     _switch_page,
     JCNoEntry,
+    _title_container,
     _nav_buttons
 )
 from revision_data import REV_DATA, revision_count
@@ -33,17 +34,7 @@ def primary_input(on_prev, on_next, primary_info,
         save_page()
         _switch_page(root, on_next)
 
-    container = tk.Frame(root)
-    container.pack(side="top", pady=(20, 0))
-
-    # Main Title
-    tk.Label(
-        container,
-        text="Cover Page Details",
-        font=("Segoe UI", 12, "bold"),
-        anchor="center"
-    ).grid(row=0, column=0, columnspan=2,
-           sticky="ew", pady=10)
+    container = _title_container(root, "Cover Page Details", columns=2)
 
     widgets = {}
 

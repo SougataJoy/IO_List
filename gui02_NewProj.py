@@ -6,7 +6,8 @@ from datetime import date
 from tkcalendar import DateEntry
 
 from lib_GUI import (_page, _add_placeholder, _set_entry_value,
-                     _read_widget, _nav_buttons, _switch_page)
+                     _read_widget, _nav_buttons, _switch_page, 
+                     _title_container, _button)
 from revision_data import (TABLE_REV_INFO, DESCRIPTION_OPTIONS, REV_DATA,
                            revision_count, add_revision, delete_revision,
                            revision_rows_newest_first, next_rev_no)
@@ -71,12 +72,7 @@ def new_proj(on_prev, on_next, page_size="760x600"):
         _switch_page(root, on_next)
 
     # ---- layout --------------------------------------------------------
-    container = tk.Frame(root)
-    container.pack(side="top", pady=(20, 0))
-
-    tk.Label(container, text="Details of the Revision",
-             font=("Segoe UI", 12, "bold"), anchor="center"
-             ).grid(row=0, column=0, columnspan=2, sticky="ew", pady=10)
+    container = _title_container(root, "Details of the Revision", columns=2)
 
     # Form for one revision
     for i, (label_text, default_value) in enumerate(TABLE_REV_INFO.items(), start=1):
@@ -101,11 +97,11 @@ def new_proj(on_prev, on_next, page_size="760x600"):
     r = len(TABLE_REV_INFO) + 1
     bar = tk.Frame(container)
     bar.grid(row=r, column=0, columnspan=2, sticky="e", padx=20, pady=8)
-    tk.Button(bar, text="Add Revision", bg="green", fg="white",
-              font=("Segoe UI", 10, "bold"), command=on_add).pack(side="left", padx=5)
-    tk.Button(bar, text="Delete Selected", bg="firebrick", fg="white",
-              font=("Segoe UI", 10, "bold"), command=on_delete).pack(side="left", padx=5)
-
+    small = ("Segoe UI", 10, "bold")
+    _button(bar, "Add Revision", on_add, "green",
+            font=small).pack(side="left", padx=5)
+    _button(bar, "Delete Selected", on_delete, "firebrick",
+            font=small).pack(side="left", padx=5)
     # Revision table (like the lower part of your Excel cover page)
     cols = [f"c{i}" for i in range(len(TABLE_REV_INFO))]
     tree = ttk.Treeview(container, columns=cols, show="headings", height=6)

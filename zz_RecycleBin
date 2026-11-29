@@ -1,0 +1,57 @@
+
+# zz_RecycleBin
+
+# It's for Parking of codes only
+
+# ----------------------------------------------------------
+# Namebox / Entry (Single-line Text Input)
+# ----------------------------------------------------------
+def _namebox(parent, width=25, textvariable=None, font=DEFAULT_FONT,
+             pack=None, grid=None, place=None, place_widget=True, **kw):
+    """
+    Sizable text input box.
+    'width' defines the size in character units.
+    """
+    w = ttk.Entry(parent, width=width, textvariable=textvariable, font=font, **kw)
+    return _place(w, pack, grid, place, place_widget)
+
+# ----------------------------------------------------------
+# Dropbox / Combobox (Dropdown Menu)
+# ----------------------------------------------------------
+def _dropbox(parent, values=None, width=23, default_index=0, state="readonly",
+             textvariable=None, font=DEFAULT_FONT, pack=None, grid=None, 
+             place=None, place_widget=True, **kw):
+    """
+    Sizable dropdown menu.
+    'values' takes a list/tuple of string options.
+    'width' defines the width in character units.
+    """
+    if values is None:
+        values = []
+    w = ttk.Combobox(parent, values=values, width=width, state=state,
+                     textvariable=textvariable, font=font, **kw)
+    if values and default_index is not None and default_index < len(values):
+        w.current(default_index)
+    return _place(w, pack, grid, place, place_widget)
+
+#----------------------------------------------------------
+# Container Frame / LabelFrame
+#----------------------------------------------------------
+def _frame(parent, text=None, padding=10, 
+           pack=None, grid=None, place=None, place_widget=True, **kw):
+    """Creates a ttk.LabelFrame if text is provided, otherwise ttk.Frame."""
+    if text:
+        w = ttk.LabelFrame(parent, text=text, padding=padding, **kw)
+    else:
+        w = ttk.Frame(parent, padding=padding, **kw)
+    return _place(w, pack, grid, place, place_widget)
+
+    # # Main Title
+    # tk.Label(
+    #     container,
+    #     text="Cover Page Details",
+    #     font=("Segoe UI", 12, "bold"),
+    #     anchor="center"
+    # ).grid(row=0, column=0, columnspan=2,
+    #        sticky="ew", pady=10)
+

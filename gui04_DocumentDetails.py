@@ -1,13 +1,12 @@
 #   gui04_DocumentDetails.py
 
 import tkinter as tk
-from tkinter import messagebox
 
 from lib_GUI import (_page, _add_placeholder, _get_entry_value,
                      _set_entry_value, _nav_buttons, _switch_page,
-                     _digits_ok, _default_when_empty, _range_ok, _mark_range,
+                     _check_ranges, _labeled_box, _number_box,
                      _link_range, PAGE_SIZE, MAX_PAGES, MIN_NODE, MAX_NODE,
-                     DEFAULT_NODE)
+                     _title_container,DEFAULT_NODE)
 
 
 def DocumentDetails(on_prev, on_next, pages_data, page_size=PAGE_SIZE):
@@ -36,33 +35,12 @@ def DocumentDetails(on_prev, on_next, pages_data, page_size=PAGE_SIZE):
 
     # Callback to close Interface_04 and launch Interface_05
     def open_interface_05():
-        for k, (n, s, e) in enumerate(rows, start=1):                    # <<< CHANGE 1: Cluster removed
-            if not _range_ok(s, e):
-                _mark_range(s, e)
-                messagebox.showwarning(
-                    "Node range",
-                    f"Page {k}: Ending Node must be greater than or equal to "
-                    f"Starting Node.")
-                e.focus_set()
-                return                      # stay on this page
+        items = [(s, e, f"Page {k}")
+                 for k, (n, s, e) in enumerate(rows, start=1)]
+        if not _check_ranges(items, "Node"):
+            return
         save_pages()
         _switch_page(root, on_next)
-
-    def node_ok(proposed):                                               # <<< CHANGE 2: replaces only_digits
-        """Digits only, at most 2 characters, value between MIN_NODE and MAX_NODE."""
-        return _digits_ok(proposed, 2, MIN_NODE, MAX_NODE)
-
-    vcmd = (root.register(node_ok), "%P")                                # <<< CHANGE 2: registered once
-
-    def node_box(row, column, saved_value):                              # <<< CHANGE 2: node entry starting at 1
-        """Entry for a node number. Starts at 1; an empty box goes back to 1 when left."""
-        box = tk.Entry(rows_frame, font=("Segoe UI", 10), width=8, justify="center",
-                       validate="key", validatecommand=vcmd)
-        box.insert(0, saved_value or DEFAULT_NODE)
-        box.grid(row=row, column=column, padx=(0, 10), pady=3)
-
-        _default_when_empty(box)
-        return box
 
     def rebuild(saved=None):
         """Draw one row per page and refill what was typed before."""
@@ -75,29 +53,26 @@ def DocumentDetails(on_prev, on_next, pages_data, page_size=PAGE_SIZE):
         for k in range(int(pages_var.get())):
             saved_row = old[k] if k < len(old) else {}                   # <<< CHANGE 2: values typed before
 
-            tk.Label(rows_frame, text=f"Panel Name {k + 1} :", font=font, anchor="w"
-                     ).grid(row=k, column=0, sticky="w", padx=(10, 3), pady=3)
             n = tk.Entry(rows_frame, font=font, width=20)
             _add_placeholder(n, "Panel Name")
-            n.grid(row=k, column=1, padx=(0, 10), pady=3)
+            _labeled_box(rows_frame, f"Panel Name {k + 1} :", n,
+                         row=k, column=0, label_padx=(10, 3), box_padx=(0, 10))
 
-            tk.Label(rows_frame, text=f"Starting Node {k + 1} :", font=font, anchor="w"
-                     ).grid(row=k, column=2, sticky="w", padx=(0, 3), pady=3)
-            s = node_box(k, 3, saved_row.get("Starting Node"))           # <<< CHANGE 2: starts at 1, limit 0-32
+            s = _number_box(rows_frame, saved_row.get("Starting Node"),
+                            MIN_NODE, MAX_NODE, 8)
+            _labeled_box(rows_frame, f"Starting Node {k + 1} :", s,
+                         row=k, column=2, label_padx=(0, 3), box_padx=(0, 10))
 
-            tk.Label(rows_frame, text=f"Ending Node {k + 1} :", font=font, anchor="w"
-                     ).grid(row=k, column=4, sticky="w", padx=(0, 3), pady=3)
-            e = node_box(k, 5, saved_row.get("Ending Node"))             # <<< CHANGE 2: starts at 1, limit 0-32
+            e = _number_box(rows_frame, saved_row.get("Ending Node"),
+                            MIN_NODE, MAX_NODE, 8)
+            _labeled_box(rows_frame, f"Ending Node {k + 1} :", e,
+                         row=k, column=4, label_padx=(0, 3), box_padx=(0, 10))
 
-            _set_entry_value(n, saved_row.get("Panel Name", ""))         # keep what was typed before
+            _set_entry_value(n, saved_row.get("Panel Name", ""))
             _link_range(s, e)
-            rows.append((n, s, e))                                       # <<< CHANGE 1: Cluster removed, 3 boxes again
+            rows.append((n, s, e))
 
-    container = tk.Frame(root)
-    container.pack(side="top", pady=(20, 0))
-
-    tk.Label(container, text="Document Details", font=("Segoe UI", 12, "bold")
-             ).grid(row=0, column=0, columnspan=2, pady=10)
+    container = _title_container(root, "Document Details")
 
     top = tk.Frame(container)
     top.grid(row=1, column=0, pady=5)

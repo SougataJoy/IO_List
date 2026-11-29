@@ -40,18 +40,18 @@ def start_new_document():
     PAGES_DATA.clear()
     Interface_02().mainloop()
 
-def Interface_01():
+def Interface_01():     # Welcome Page
     from gui01_WelcomePage import Interface_001
     return Interface_001(start_new_document)
 
-def Interface_02():
+def Interface_02():     # New Project Page
     from gui02_NewProj import Interface_002
     return Interface_002(on_prev=lambda: Interface_01().mainloop(),
                          on_next=lambda: Interface_03().mainloop(),
                          page_size=PAGE_SIZE)
 
 
-def Interface_03():
+def Interface_03():     # Primary Input Page
     from gui03_PrimaryInput import Interface_003
     return Interface_003(
         on_prev=lambda: Interface_02().mainloop(),
@@ -67,12 +67,13 @@ def Interface_03():
 
 
 def go_to_interface_04():
-
+    ''' Callback to close Interface_03 and launch Interface_04. 
+    Saves data to JSON file. '''
     save_to_file()
     Interface_04().mainloop()
 
 
-def Interface_04():
+def Interface_04():     # Document Details Page
     from gui04_DocumentDetails import Interface_004
     return Interface_004(
         on_prev=lambda: Interface_03().mainloop(),
@@ -83,11 +84,13 @@ def Interface_04():
 
 
 def go_to_interface_05():
+    ''' Callback to close Interface_04 and launch Interface_05.
+    Saves data to JSON file. '''
     save_to_file()
     Interface_05().mainloop()
 
 
-def Interface_05(panel_index=0):
+def Interface_05(panel_index=0):    # Node Details Page
     from gui05_NodeDetails import Interface_005
     return Interface_005(
         panel_index=panel_index,
@@ -100,12 +103,17 @@ def Interface_05(panel_index=0):
 
 
 def go_to_interface_06():
+    ''' Callback to close Interface_05 and launch Interface_06.
+    Saves data to JSON file. '''
     save_to_file()
-    Interface_06().mainloop()
+    Interface_08().mainloop()
 
-def Interface_06():
-    from gui06_DownloadFinalExcel import Interface_006
-    return Interface_006(
+# def Interface_06():
+#     continue
+
+def Interface_08():         # Download Final Excel Page
+    from gui08_DownloadFinalExcel import Interface_008
+    return Interface_008(
         on_prev=lambda: Interface_05(len(PAGES_DATA) - 1).mainloop(),  # last panel
         on_save=save_to_file,
         logo_path=LOGO_PATH,

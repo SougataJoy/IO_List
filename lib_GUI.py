@@ -3,8 +3,7 @@
 """ Reusable Library for GUI """
 
 import tkinter as tk
-from tkinter import ttk, messagebox, filedialog
-from tkinter import simpledialog, colorchooser
+from tkinter import ttk, messagebox
 from tkcalendar import DateEntry
 
 DEFAULT_FONT = ("Segoe UI", 10)
@@ -75,48 +74,6 @@ def _label(parent, text="", font=DEFAULT_FONT, anchor="w",
                   textvariable=textvariable, **kw)
     return _place(w, pack, grid, place, place_widget)
 
-# ----------------------------------------------------------
-# Namebox / Entry (Single-line Text Input)
-# ----------------------------------------------------------
-def _namebox(parent, width=25, textvariable=None, font=DEFAULT_FONT,
-             pack=None, grid=None, place=None, place_widget=True, **kw):
-    """
-    Sizable text input box.
-    'width' defines the size in character units.
-    """
-    w = ttk.Entry(parent, width=width, textvariable=textvariable, font=font, **kw)
-    return _place(w, pack, grid, place, place_widget)
-
-# ----------------------------------------------------------
-# Dropbox / Combobox (Dropdown Menu)
-# ----------------------------------------------------------
-def _dropbox(parent, values=None, width=23, default_index=0, state="readonly",
-             textvariable=None, font=DEFAULT_FONT, pack=None, grid=None, 
-             place=None, place_widget=True, **kw):
-    """
-    Sizable dropdown menu.
-    'values' takes a list/tuple of string options.
-    'width' defines the width in character units.
-    """
-    if values is None:
-        values = []
-    w = ttk.Combobox(parent, values=values, width=width, state=state,
-                     textvariable=textvariable, font=font, **kw)
-    if values and default_index is not None and default_index < len(values):
-        w.current(default_index)
-    return _place(w, pack, grid, place, place_widget)
-
-#----------------------------------------------------------
-# Container Frame / LabelFrame
-#----------------------------------------------------------
-def _frame(parent, text=None, padding=10, 
-           pack=None, grid=None, place=None, place_widget=True, **kw):
-    """Creates a ttk.LabelFrame if text is provided, otherwise ttk.Frame."""
-    if text:
-        w = ttk.LabelFrame(parent, text=text, padding=padding, **kw)
-    else:
-        w = ttk.Frame(parent, padding=padding, **kw)
-    return _place(w, pack, grid, place, place_widget)
 
 # ----------------------------------------------------------
 # Placeholder behaviour for Entry boxes
@@ -241,11 +198,10 @@ class JCNoEntry(tk.Frame):
 # ----------------------------------------------------------
 def _nav_buttons(root, on_prev=None, on_next=None):
     """<prev at bottom-left, next> at bottom-right. Pass None to hide one."""
+
+# inside _nav_buttons, replace only the inner make() function
     def make(text, cmd):
-        return tk.Button(root, text=text, bg="gray", fg="black",
-                         activebackground="gray", activeforeground="black",
-                         font=("Times New Roman", 12, "bold"),
-                         width=8, pady=4, command=cmd)
+        return _button(root, text, cmd, "gray", fg="black", width=8, pady=4)
     if on_prev:
         make("<prev", on_prev).place(relx=0.0, rely=1.0, x=30, y=-25, anchor="sw")
     if on_next:
@@ -319,14 +275,98 @@ def _link_range(start, end):
 # Buttons and page switching
 # ----------------------------------------------------------
 def _green_button(parent, text, command):
-    """Large green action button (not placed: call .pack() or .grid())."""
-    return tk.Button(parent, text=text, bg="green", fg="white",
-                     activebackground="green", activeforeground="white",
-                     font=("Times New Roman", 12, "bold"),
-                     padx=12, pady=6, command=command)
-
+    return _button(parent, text, command, "green", padx=12, pady=6)
 
 def _switch_page(root, open_page):
     """Closes the current window, then opens the next one."""
     root.destroy()
     open_page()
+
+# ----------------------------------------------------------
+# Common page-building functions
+# ----------------------------------------------------------
+def _button(parent, text, command, color,
+            fg="white", font=("Times New Roman", 12, "bold"), **options):
+    """Colored button (not placed: call .pack(), .grid() or .place())."""
+    return tk.Button(parent, text=text, command=command,
+                     bg=color, fg=fg,
+                     activebackground=color, activeforeground=fg,
+                     font=font, **options)
+
+
+def _title_container(root, title, columns=1):
+    """Creates the page frame with its title in row 0. Returns the frame."""
+    container = tk.Frame(root)
+    container.pack(side="top", pady=(20, 0))
+    tk.Label(container, text=title, font=TITLE_FONT
+             ).grid(row=0, column=0, columnspan=columns, sticky="ew", pady=10)
+    return container
+
+
+def _form_row(parent, row, text, widget,
+              label_padx=(20, 5), widget_padx=(5, 20)):
+    """Label in column 0, input widget in column 1."""
+    tk.Label(parent, text=text, font=DEFAULT_FONT, anchor="w"
+             ).grid(row=row, column=0, sticky="w", padx=label_padx, pady=3)
+    widget.grid(row=row, column=1, sticky="w", padx=widget_padx, pady=3)
+    return widget
+
+
+def _labeled_box(parent, text, widget, row=None, column=0,
+                 label_padx=0, box_padx=(3, 12)):
+    """Label followed by a box. Give 'row' to use grid; otherwise pack is used."""
+    label = tk.Label(parent, text=text, font=DEFAULT_FONT, anchor="w")
+    if row is None:
+        label.pack(side="left", padx=label_padx)
+        widget.pack(side="left", padx=box_padx)
+    else:
+        label.grid(row=row, column=column, sticky="w", padx=label_padx, pady=3)
+        widget.grid(row=row, column=column + 1, padx=box_padx, pady=3)
+    return widget
+
+
+def _number_box(parent, value, minimum, maximum, width, leading_zero=True):
+    """Entry that accepts only whole numbers from minimum to maximum."""
+    def check(proposed):
+        return _digits_ok(proposed, len(str(maximum)), minimum, maximum,
+                          leading_zero)
+
+    text = str(value)
+    if not (text.isascii() and text.isdigit()):
+        text = DEFAULT_NODE
+    number = int(text)
+    limited = min(max(number, minimum), maximum)
+    if limited != number or not leading_zero:
+        text = str(limited)
+
+    box = tk.Entry(parent, font=DEFAULT_FONT, width=width, justify="center",
+                   validate="key",
+                   validatecommand=(parent.register(check), "%P"))
+    box.insert(0, text)
+    _default_when_empty(box)
+    return box
+
+
+def _readonly_box(parent, value, width):
+    """Centered box that the user cannot edit."""
+    box = tk.Entry(parent, font=DEFAULT_FONT, width=width, justify="center",
+                   readonlybackground="white")
+    box.insert(0, str(value))
+    box.config(state="readonly")
+    return box
+
+
+def _check_ranges(items, field):
+    """items = [(start_box, end_box, name), ...]; field = 'Node' or 'Slot'.
+    Warns about the first wrong range. Returns True if all are correct."""
+    for start, end, name in items:
+        if not _range_ok(start, end):
+            _mark_range(start, end)
+            messagebox.showwarning(
+                f"{field} range",
+                f"{name}: Ending {field} must be greater than or equal to "
+                f"Starting {field}.")
+            end.focus_set()
+            return False
+    return True
+    

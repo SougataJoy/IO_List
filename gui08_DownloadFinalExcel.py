@@ -1,5 +1,5 @@
 
-#   gui06_DownloadFinalExcel.py
+#   gui08_DownloadFinalExcel.py
 
 
 import tkinter as tk
@@ -8,8 +8,7 @@ from tkinter import filedialog, messagebox
 from excel_export import EXCEL_DIR, generate_excel
 from json_export import JSON_PATH, ensure_folder, json_exists
 from lib_GUI import (_page, _nav_buttons, _green_button, _switch_page,
-                     PAGE_SIZE)
-
+                     _title_container, PAGE_SIZE)
 
 def DownloadFinalExcel(on_prev, on_save, logo_path=None, page_size=PAGE_SIZE):
     """Download the final Excel file.
@@ -46,14 +45,8 @@ def DownloadFinalExcel(on_prev, on_save, logo_path=None, page_size=PAGE_SIZE):
             return
         messagebox.showinfo("Excel", f"Saved:\n{path}\n\ndocument_data.json was deleted.")
 
-    container = tk.Frame(root)
-    container.pack(side="top", pady=(20, 0))
-
-    # Main Title
-    tk.Label(container, text="Generate Excel File",
-             font=("Segoe UI", 12, "bold"), anchor="center"
-             ).grid(row=0, column=0, pady=10)
-    
+    container = _title_container(root, "Generate Excel File")
+   
 
     # Input Table for Document Details
     _green_button(container, "Generate Excel", on_generate
@@ -62,5 +55,5 @@ def DownloadFinalExcel(on_prev, on_save, logo_path=None, page_size=PAGE_SIZE):
     _nav_buttons(root, open_interface_05, None)
     return root
 
-def Interface_006(on_prev, on_save, logo_path=None, page_size=PAGE_SIZE):
+def Interface_008(on_prev, on_save, logo_path=None, page_size=PAGE_SIZE):
     return DownloadFinalExcel(on_prev, on_save, logo_path, page_size)

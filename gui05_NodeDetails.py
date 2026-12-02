@@ -8,13 +8,17 @@ from lib_GUI import (_page, _nav_buttons, _switch_page, _link_range,
                      _labeled_box, _number_box, _readonly_box, _check_ranges,
                      PAGE_SIZE, MIN_SLOT, MAX_SLOT, MAX_CLUSTERS, DEFAULT_NODE)
 
+NODE_PAGE_WIDTH = 920          # this page is wider, to fit the Panel Name column
+NODE_PAGE_HEIGHT = 600
+
 
 def NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
                 page_size=PAGE_SIZE):
     """One page per panel (pages_data[panel_index]): a Node line for every node
     from Starting Node to Ending Node, each with 0..MAX_CLUSTERS cluster lines.
     on_prev runs before the first panel, on_next after the last panel."""
-    root = _page("NodeDetails", page_size, False, False)
+    root = _page("NodeDetails", f"{NODE_PAGE_WIDTH}x{NODE_PAGE_HEIGHT}",
+                 False, False)
     panel = pages_data[panel_index]
     first, last = int(panel["Starting Node"]), int(panel["Ending Node"])
     by_name = {node["Node"]: node for node in panel.get("Nodes", [])}
@@ -47,9 +51,14 @@ def NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
         ncl_var = tk.StringVar(value=str(len(saved_cl)))            # initially 0
         tk.Label(main, text="No of Cl.:", font=font).pack(side="left")
         tk.Spinbox(main, from_=0, to=MAX_CLUSTERS, width=4, textvariable=ncl_var,
-                   state="readonly", justify="center", font=font).pack(side="left", padx=3)
+                   state="readonly", justify="center", font=font).pack(side="left", padx=(3, 12))
 
-        row = {"name": name, "s": s, "e": e, "ncl": ncl_var, "clusters": []}
+        panel_box = tk.Entry(main, font=font, width=18)    # any text
+        panel_box.insert(0, saved.get("Panel Name", ""))
+        _labeled_box(main, "Panel Name:", panel_box)
+
+        row = {"name": name, "s": s, "e": e, "ncl": ncl_var,
+               "panel": panel_box, "clusters": []}
         node_rows.append(row)
 
         def make_cluster_line(i):
@@ -85,10 +94,10 @@ def NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
         draw_clusters()
 
     # ---- layout ---------------------------------------------------------------
-    tk.Label(root, text=f"Panel Name {panel_index + 1}: {panel['Panel Name'] or '-'}",
+    tk.Label(root, text=f"IO List {panel_index + 1}: {panel['IO List'] or '-'}",
              font=("Segoe UI", 12, "bold"), anchor="center").pack(side="top", pady=(20, 8))
 
-    area = tk.Frame(root, height=430, width=700)
+    area = tk.Frame(root, height=430, width=NODE_PAGE_WIDTH - 40)
     area.pack(side="top")
     area.pack_propagate(False)
     canvas = tk.Canvas(area, highlightthickness=0)
@@ -112,6 +121,7 @@ def NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
                  "Starting Slot": r["s"].get() or DEFAULT_NODE,
                  "Ending Slot":   r["e"].get() or DEFAULT_NODE,
                  "No of Cl.":     int(r["ncl"].get()),
+                 "Panel Name":    r["panel"].get().strip(),
                  "Clusters": [{"Cluster": c["name"],
                                "Starting Slot": c["s"].get() or DEFAULT_NODE,
                                "Ending Slot":   c["e"].get() or DEFAULT_NODE}

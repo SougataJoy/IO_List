@@ -1,0 +1,9 @@
+{
+	"Card": "AO523",
+	"Series": "500 Series IO",
+	"Signal Type": "AO",
+	"No. of Channels": 16,
+	"Connection Options": ["2W"],
+	"Options Confirmed": false,
+	"Notes": "Channels O0-O3 and O8-O11: voltage or current. Channels O4-O7 and O12-O15: voltage only."
+}

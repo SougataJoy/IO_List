@@ -1,0 +1,9 @@
+{
+	"Card": "DO818",
+	"Series": "800 Series IO",
+	"Signal Type": "DO",
+	"No. of Channels": 32,
+	"Connection Options": ["RB", "NRB"],
+	"Options Confirmed": true,
+	"Notes": ""
+}

@@ -1,56 +1,43 @@
 # io_cards.py
 
-""" Reads the IO card catalogue (IO_Cards_Store.json). No GUI code in here. """
+""" Reads the IO card files in the 'IO_Cards_Data' folder. No GUI code in here. """
 import os
 
-from json_export import load_json
+from json_export import BASE_DIR, load_json
 
-CARDS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "IO_Cards_Store.json")
+CARDS_DIR = os.path.join(BASE_DIR, "IO_Cards_Data")
 
-CARDS = load_json(CARDS_PATH)
-
-
-def io_types():
-    """['AC800M', 'AC500']  -> first dropdown."""
-    return list(CARDS)
-
-
-def comm_card(io_type):
-    """'CI840' for AC800M, 'CI522' for AC500."""
-    return CARDS[io_type]["comm_card"]
+# series name (as in Primary_Selection.json) -> its card selection file
+SELECTION_FILES = {
+    "800 Series IO": "Card_Selection_800_Series.json",
+    "500 Series IO": "Card_Selection_500_Series.json",
+}
 
 
-def card_names(io_type):
-    """['CI840', 'AI810', ...]  -> card dropdown for that IO type."""
-    return list(CARDS[io_type]["cards"])
+def io_series():
+    """['800 Series IO', '500 Series IO']  -> first dropdown."""
+    return list(load_json(os.path.join(CARDS_DIR, "Primary_Selection.json")))
 
 
-def option_names(io_type, card):
-    """['AI-Uni', 'AI-2W', ...]  -> option dropdown for that card."""
-    return [o["option"] for o in CARDS[io_type]["cards"][card]]
+def comm_cards(series):
+    """['CI840', 'CI801']  -> second dropdown."""
+    return load_json(os.path.join(CARDS_DIR, "Primary_Selection.json"))[series]
 
 
-def get_option(io_type, card, option):
-    """Full dict: {'option', 'channels', 'type', optional 'groups'}."""
-    for o in CARDS[io_type]["cards"][card]:
-        if o["option"] == option:
-            return o
-    raise KeyError((io_type, card, option))
+def card_names(series, comm_card):
+    """['AI810', 'AO810', ...]  -> card dropdown."""
+    return load_json(os.path.join(CARDS_DIR, SELECTION_FILES[series]))[comm_card]
 
 
-def channel_types(io_type, card, option):
-    """One signal type per channel, e.g. ['AI']*8.
-    CI522 gives ['DI']*8 + ['DO']*8 + ['DC']*8 (DC = user picks DI or DO)."""
-    o = get_option(io_type, card, option)
-    if "groups" in o:
-        return [g["type"] for g in o["groups"] for _ in range(g["count"])]
-    return [o["type"]] * o["channels"]
+def card_details(card):
+    """Full contents of Card_Details/<card>.json."""
+    return load_json(os.path.join(CARDS_DIR, "Card_Details", f"{card}.json"))
 
 
-def dc_choices(io_type, card, option):
-    """['DI', 'DO'] if the option has selectable (DC) channels, else []."""
-    o = get_option(io_type, card, option)
-    for g in o.get("groups", []):
-        if "choices" in g:
-            return g["choices"]
-    return []
+def channel_count(card):
+    return card_details(card)["No. of Channels"]
+
+
+def connection_options(card):
+    """['Uni', '2W', '4W']  -> option dropdown (first entry = default)."""
+    return card_details(card)["Connection Options"]

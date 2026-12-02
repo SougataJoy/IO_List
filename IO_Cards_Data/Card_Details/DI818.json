@@ -1,0 +1,9 @@
+{
+	"Card": "DI818",
+	"Series": "800 Series IO",
+	"Signal Type": "DI",
+	"No. of Channels": 32,
+	"Connection Options": ["NRB", "RB"],
+	"Options Confirmed": true,
+	"Notes": ""
+}

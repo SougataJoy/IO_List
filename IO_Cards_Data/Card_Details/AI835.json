@@ -1,0 +1,9 @@
+{
+	"Card": "AI835",
+	"Series": "800 Series IO",
+	"Signal Type": "AI",
+	"No. of Channels": 8,
+	"Connection Options": ["TC", "mV"],
+	"Options Confirmed": false,
+	"Notes": "Thermocouple / mV input. Channel 8 is used for cold junction compensation (CJC) measurement; check before assigning a field signal to it."
+}

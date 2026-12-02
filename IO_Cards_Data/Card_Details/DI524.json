@@ -1,0 +1,9 @@
+{
+	"Card": "DI524",
+	"Series": "500 Series IO",
+	"Signal Type": "DI",
+	"No. of Channels": 32,
+	"Connection Options": ["NRB", "RB"],
+	"Options Confirmed": false,
+	"Notes": ""
+}

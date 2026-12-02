@@ -1,0 +1,9 @@
+{
+	"Card": "DO524",
+	"Series": "500 Series IO",
+	"Signal Type": "DO",
+	"No. of Channels": 32,
+	"Connection Options": ["NRB", "RB"],
+	"Options Confirmed": false,
+	"Notes": ""
+}

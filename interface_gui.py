@@ -10,12 +10,13 @@ from revision_data import REV_DATA, clear_revisions
 
 PAGES_DATA = []
 LOGO_PATH = os.path.join(BASE_DIR, "logo.png")
-SAVED_DATA = {"doc": {}}
+SAVED_DATA = {"doc": {}, "card_setting": {}}
 
 def save_to_file(path=JSON_PATH):
     """Writes the revision lists, cover-page data and pages to a JSON file."""
     data = create_document_data(REV_DATA, SAVED_DATA["doc"],
                                 TABLE_PRIMARY_INFO, PAGES_DATA)
+    data["card_setting"] = SAVED_DATA["card_setting"]
     save_json(path, data)
 
 # Cover Page Information:
@@ -37,6 +38,7 @@ TABLE_PRIMARY_INFO = {
 def start_new_document():
     clear_revisions()
     SAVED_DATA["doc"].clear()
+    SAVED_DATA["card_setting"].clear()
     PAGES_DATA.clear()
     Interface_02().mainloop()
 
@@ -106,15 +108,30 @@ def go_to_interface_06():
     ''' Callback to close Interface_05 and launch Interface_06.
     Saves data to JSON file. '''
     save_to_file()
+    Interface_06().mainloop()
+
+
+def Interface_06():         # Slave Card Setting Page
+    from gui06_SlaveCardSetting import Interface_006
+    return Interface_006(
+        on_prev=lambda: Interface_05(len(PAGES_DATA) - 1).mainloop(),  # last panel
+        on_next=go_to_interface_08,
+        saved_data=SAVED_DATA["card_setting"],
+        page_size=PAGE_SIZE
+    )
+
+
+def go_to_interface_08():
+    ''' Callback to close Interface_06 and launch Interface_08.
+    Saves data to JSON file. '''
+    save_to_file()
     Interface_08().mainloop()
 
-# def Interface_06():
-#     continue
 
 def Interface_08():         # Download Final Excel Page
     from gui08_DownloadFinalExcel import Interface_008
     return Interface_008(
-        on_prev=lambda: Interface_05(len(PAGES_DATA) - 1).mainloop(),  # last panel
+        on_prev=lambda: Interface_06().mainloop(),
         on_save=save_to_file,
         logo_path=LOGO_PATH,
         page_size=PAGE_SIZE

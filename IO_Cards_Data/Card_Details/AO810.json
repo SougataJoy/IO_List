@@ -1,0 +1,9 @@
+{
+	"Card": "AO810",
+	"Series": "800 Series IO",
+	"Signal Type": "AO",
+	"No. of Channels": 8,
+	"Connection Options": ["2W"],
+	"Options Confirmed": false,
+	"Notes": "Channel count checked against the AO810V2 variant."
+}

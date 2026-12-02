@@ -16,7 +16,7 @@ def DocumentDetails(on_prev, on_next, pages_data, page_size=PAGE_SIZE):
 
     def snapshot():
         """Current values typed in the rows ('' if a box still shows its placeholder)."""
-        return [{"Panel Name":    _get_entry_value(n),
+        return [{"IO List":       _get_entry_value(n),
                  "Starting Node": _get_entry_value(s) or DEFAULT_NODE,   # <<< CHANGE 2: empty -> 1
                  "Ending Node":   _get_entry_value(e) or DEFAULT_NODE}   # <<< CHANGE 2: empty -> 1
                 for n, s, e in rows]                                     # <<< CHANGE 1: Cluster removed
@@ -54,8 +54,8 @@ def DocumentDetails(on_prev, on_next, pages_data, page_size=PAGE_SIZE):
             saved_row = old[k] if k < len(old) else {}                   # <<< CHANGE 2: values typed before
 
             n = tk.Entry(rows_frame, font=font, width=20)
-            _add_placeholder(n, "Panel Name")
-            _labeled_box(rows_frame, f"Panel Name {k + 1} :", n,
+            _add_placeholder(n, "IO List")
+            _labeled_box(rows_frame, f"IO List {k + 1} :", n,
                          row=k, column=0, label_padx=(10, 3), box_padx=(0, 10))
 
             s = _number_box(rows_frame, saved_row.get("Starting Node"),
@@ -68,7 +68,7 @@ def DocumentDetails(on_prev, on_next, pages_data, page_size=PAGE_SIZE):
             _labeled_box(rows_frame, f"Ending Node {k + 1} :", e,
                          row=k, column=4, label_padx=(0, 3), box_padx=(0, 10))
 
-            _set_entry_value(n, saved_row.get("Panel Name", ""))
+            _set_entry_value(n, saved_row.get("IO List", ""))
             _link_range(s, e)
             rows.append((n, s, e))
 

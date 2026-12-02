@@ -1,0 +1,9 @@
+{
+	"Card": "DO810",
+	"Series": "800 Series IO",
+	"Signal Type": "DO",
+	"No. of Channels": 16,
+	"Connection Options": ["NRB", "RB"],
+	"Options Confirmed": false,
+	"Notes": ""
+}

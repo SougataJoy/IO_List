@@ -1,0 +1,9 @@
+{
+	"Card": "AI810",
+	"Series": "800 Series IO",
+	"Signal Type": "AI",
+	"No. of Channels": 8,
+	"Connection Options": ["Uni", "2W", "4W"],
+	"Options Confirmed": true,
+	"Notes": ""
+}

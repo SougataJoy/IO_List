@@ -1,4 +1,4 @@
-#   gui03_PrimaryInput.py
+#   gui04_PrimaryInput.py
 
 import tkinter as tk
 
@@ -85,7 +85,7 @@ def primary_input(on_prev, on_next, primary_info,
 
     return root
 
-def Interface_003(on_prev, on_next, primary_info,
+def Interface_004(on_prev, on_next, primary_info,
                   saved_data, page_size="760x600"):
     return primary_input(on_prev, on_next, primary_info,
                          saved_data, page_size)

@@ -3,7 +3,7 @@
 	"Series": "800 Series IO",
 	"Signal Type": "DO",
 	"No. of Channels": 16,
-	"Connection Options": ["NRB", "RB"],
+	"Connection Options": ["RB", "NRB"],
 	"Options Confirmed": false,
 	"Notes": ""
 }

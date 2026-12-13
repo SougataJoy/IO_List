@@ -369,4 +369,29 @@ def _check_ranges(items, field):
             end.focus_set()
             return False
     return True
-    
+
+
+
+def _place_window(win, width, height, bottom_reserve=80):
+    """Sizes a window and puts it at horizontal centre, top of the screen.
+    The size is reduced if the screen is smaller than width x height
+    (bottom_reserve leaves room for the taskbar)."""
+    screen_w = win.winfo_screenwidth()
+    screen_h = win.winfo_screenheight()
+    w = min(width, screen_w - 20)
+    h = min(height, screen_h - bottom_reserve)
+    x = (screen_w - w) // 2
+    win.geometry(f"{w}x{h}+{x}+0")
+    return w, h
+
+
+def _page(title, geometry="400x300",
+          resizable_width=False, resizable_height=False):
+    root = tk.Tk()
+    root.title(title)
+    width, height = map(int, geometry.lower().split("x"))
+    _place_window(root, width, height)
+    root.resizable(resizable_width, resizable_height)
+    return root
+
+

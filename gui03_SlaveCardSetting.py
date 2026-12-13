@@ -1,5 +1,5 @@
 
-#   gui06_SlaveCardSetting.py
+#   gui03_SlaveCardSetting.py
 
 import tkinter as tk
 from tkinter import ttk, messagebox
@@ -53,5 +53,5 @@ def SlaveCardSetting(on_prev, on_next, saved_data, page_size=PAGE_SIZE):
     return root
 
 
-def Interface_006(on_prev, on_next, saved_data, page_size=PAGE_SIZE):
+def Interface_003(on_prev, on_next, saved_data, page_size=PAGE_SIZE):
     return SlaveCardSetting(on_prev, on_next, saved_data, page_size)

@@ -1,4 +1,4 @@
-#   gui02_NewProj.py
+#   gui02_CoverPageRevision.py
 
 import tkinter as tk
 from tkinter import ttk, messagebox
@@ -17,12 +17,24 @@ def new_proj(on_prev, on_next, page_size="760x600"):
     """Revision page. on_prev / on_next run after this window closes."""
     root = _page("CoverPageRevision", page_size, False, False)
     widgets = {}
+    next_btn = None                    # found after the nav buttons are drawn
 
     # ---- helpers -------------------------------------------------------
     def refresh_table():
         tree.delete(*tree.get_children())
         for row in revision_rows_newest_first():            # newest on top
             tree.insert("", "end", values=row)
+
+    def update_next():
+        """next> is active only when at least one revision is in the table."""
+        has_rev = revision_count() > 0
+        if next_btn is not None:
+            next_btn.config(state="normal" if has_rev else "disabled",
+                            disabledforeground="#9a9a9a")
+        if has_rev:
+            hint.grid_remove()
+        else:
+            hint.grid()
 
     def reset_form():
         """Prepare the form for the NEXT revision."""
@@ -50,6 +62,7 @@ def new_proj(on_prev, on_next, page_size="760x600"):
         add_revision(values)
         refresh_table()
         reset_form()
+        update_next()
 
     def on_delete():
         sel = tree.selection()
@@ -60,15 +73,14 @@ def new_proj(on_prev, on_next, page_size="760x600"):
         delete_revision(revision_count() - 1 - tree.index(sel[0]))
         refresh_table()
         reset_form()
+        update_next()
 
     def go_prev():
         _switch_page(root, on_prev)
 
     def go_next():
         if revision_count() == 0:
-            on_add()
-        if revision_count() == 0:
-            return
+            return                      # next> is disabled until one is added
         _switch_page(root, on_next)
 
     # ---- layout --------------------------------------------------------
@@ -111,11 +123,19 @@ def new_proj(on_prev, on_next, page_size="760x600"):
         tree.column(c, width=wd, anchor="center")
     tree.grid(row=r + 1, column=0, columnspan=2, padx=20, pady=5)
 
+    hint = tk.Label(container, text="Add at least one revision to continue.",
+                    font=("Segoe UI", 9), fg="grey")
+    hint.grid(row=r + 2, column=0, columnspan=2, pady=(0, 5))
+
     # Navigation
     _nav_buttons(root, go_prev, go_next)
+    next_btn = next((w for w in root.winfo_children()
+                     if isinstance(w, tk.Button) and w.cget("text") == "next>"),
+                    None)
 
     refresh_table()
     reset_form()
+    update_next()
     return root
 
 def Interface_002(on_prev, on_next, page_size="760x600"):

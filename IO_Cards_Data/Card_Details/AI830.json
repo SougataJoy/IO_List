@@ -1,7 +1,7 @@
 {
 	"Card": "AI830",
 	"Series": "800 Series IO",
-	"Signal Type": "AI",
+	"Signal Type": "RTD",
 	"No. of Channels": 8,
 	"Connection Options": ["3W"],
 	"Options Confirmed": false,

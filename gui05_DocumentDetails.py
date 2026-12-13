@@ -1,4 +1,4 @@
-#   gui04_DocumentDetails.py
+#   gui05_DocumentDetails.py
 
 import tkinter as tk
 
@@ -28,13 +28,13 @@ def DocumentDetails(on_prev, on_next, pages_data, page_size=PAGE_SIZE):
                 new["Nodes"] = old["Nodes"]    # keep node/cluster data
         pages_data[:] = new_pages
 
-    # Callback to close Interface_04 and launch Interface_03
-    def open_interface_03():
+    # Callback to close this page and go to the previous one
+    def go_prev():
         save_pages()
         _switch_page(root, on_prev)
 
-    # Callback to close Interface_04 and launch Interface_05
-    def open_interface_05():
+    # Callback to close this page and go to the next one
+    def go_next():
         items = [(s, e, f"Page {k}")
                  for k, (n, s, e) in enumerate(rows, start=1)]
         if not _check_ranges(items, "Node"):
@@ -89,9 +89,9 @@ def DocumentDetails(on_prev, on_next, pages_data, page_size=PAGE_SIZE):
     rebuild(saved=pages_data)                     # restore when coming back with <prev
     pages_var.trace_add("write", lambda *a: rebuild())   # rebuild on every change
 
-    _nav_buttons(root, open_interface_03, open_interface_05)
+    _nav_buttons(root, go_prev, go_next)
     return root
 
 
-def Interface_004(on_prev, on_next, pages_data, page_size=PAGE_SIZE):
+def Interface_005(on_prev, on_next, pages_data, page_size=PAGE_SIZE):
     return DocumentDetails(on_prev, on_next, pages_data, page_size)

@@ -1,5 +1,5 @@
 
-#gui05_NodeDetails.py
+#gui06_NodeDetails.py
 
 import tkinter as tk
 from tkinter import ttk
@@ -10,6 +10,14 @@ from lib_GUI import (_page, _nav_buttons, _switch_page, _link_range,
 
 NODE_PAGE_WIDTH = 920          # this page is wider, to fit the Panel Name column
 NODE_PAGE_HEIGHT = 600
+
+
+def _as_text(box):
+    """Makes a read-only box look like plain text (no frame, no white box).
+    It still holds its value, so .get() keeps working."""
+    box.config(relief="flat", bd=0, highlightthickness=0, takefocus=0,
+               cursor="arrow", readonlybackground=box.master.cget("bg"))
+    return box
 
 
 def NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
@@ -37,9 +45,9 @@ def NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
         cl_frame = tk.Frame(frame)             # cluster lines are drawn here
         cl_frame.pack(anchor="w")
 
-        _labeled_box(main, "Node:", _readonly_box(main, name, 7))
+        _labeled_box(main, "Node:", _as_text(_readonly_box(main, name, 7)))
 
-        s = _readonly_box(main, MIN_SLOT, 5)
+        s = _as_text(_readonly_box(main, MIN_SLOT, 5))
         _labeled_box(main, "Starting Slot:", s)
 
         e = _number_box(main, saved.get("Ending Slot", DEFAULT_NODE),
@@ -68,9 +76,9 @@ def NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
             line = tk.Frame(cl_frame)
             tk.Label(line, text=f"Node: {name}", font=font, width=11, anchor="w"
                      ).pack(side="left", padx=(0, 4))
-            _labeled_box(line, "Cluster:", _readonly_box(line, cname, 9))
+            _labeled_box(line, "Cluster:", _as_text(_readonly_box(line, cname, 9)))
 
-            cs = _readonly_box(line, MIN_SLOT, 5)
+            cs = _as_text(_readonly_box(line, MIN_SLOT, 5))
             _labeled_box(line, "Starting Slot:", cs)
 
             ce = _number_box(line, old.get("Ending Slot", DEFAULT_NODE),
@@ -164,7 +172,7 @@ def NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
     return root
 
 
-def Interface_005(panel_index, on_prev, on_next, pages_data, on_save,
+def Interface_006(panel_index, on_prev, on_next, pages_data, on_save,
                   page_size=PAGE_SIZE):
     return NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
                        page_size)

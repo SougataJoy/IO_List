@@ -194,7 +194,7 @@ def _channel_block(ws, r, kind, rows):
     return r + count
 
 
-def _io_sheet(ws, doc, page, number):
+def _io_sheet(ws, doc, page, number, tick=None):
     """One IO List sheet: the 6 header rows of Sample1, then one title line
     for every node, then the signal rows of every slot (see io_layouts.py)"""
     name = page.get("IO List", "") or f"IO List {number}"
@@ -211,6 +211,8 @@ def _io_sheet(ws, doc, page, number):
         _title_line(ws, r, "NO IO CARDS UNDER THIS CONTROLLER", node_style, node_height)
     serial = 1
     for n in nodes:
+        if tick:
+            tick()                                  # progress: one node started
         panel = n.get("Panel Name") or name
         _title_line(ws, r, _node_line(panel, n["Node"]), node_style, node_height)
         r += 1
@@ -230,20 +232,33 @@ def _io_sheet(ws, doc, page, number):
     ws.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
 
 
-def create_workbook(data, logo_path=None):
+def create_workbook(data, logo_path=None, progress=None):
     """Builds the workbook of Sample1.xlsx from
     data = {'rev': ..., 'doc': ..., 'pages': [...]}:
     a CoverPage sheet and one 'IO List;<name>' sheet for every IO list."""
+    # progress(step, done, total): step is "cover" or "sheets" (see gui08A)
+    note = progress or (lambda *a: None)
     rev, doc = data["rev"], data["doc"]
     wb = Workbook()
     ws = wb.active
     ws.title = SHEET_NAME
+    note("cover", 0, 1)
     _cover_page(ws, rev, doc, logo_path)
+    note("cover", 1, 1)
+    pages = data.get("pages", [])
+    total = max(1, sum(max(1, len(p.get("Nodes") or [])) for p in pages))
+    done = [0]
 
+    def tick():
+        done[0] += 1
+        note("sheets", done[0], total)
+
+    note("sheets", 0, total)
     used = {SHEET_NAME.lower()}
     for number, page in enumerate(data.get("pages", []), start=1):
         title = sheet_title(page.get("IO List", ""), number, used)
-        _io_sheet(wb.create_sheet(title), doc, page, number)
+        _io_sheet(wb.create_sheet(title), doc, page, number, tick)
+    note("sheets", total, total)
     return wb
 
 

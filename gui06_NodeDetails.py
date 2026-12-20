@@ -2,14 +2,53 @@
 #gui06_NodeDetails.py
 
 import tkinter as tk
-from tkinter import ttk
+from tkinter import ttk, messagebox
 
-from lib_GUI import (_page, _nav_buttons, _switch_page, _link_range,
-                     _labeled_box, _number_box, _readonly_box, _check_ranges,
+from lib_GUI import (_page, _nav_buttons, _switch_page, _range_ok,
+                     _labeled_box, _readonly_box,
                      PAGE_SIZE, MIN_SLOT, MAX_SLOT, MAX_CLUSTERS, DEFAULT_NODE)
 
 NODE_PAGE_WIDTH = 920          # this page is wider, to fit the Panel Name column
 NODE_PAGE_HEIGHT = 600
+ZERO_START = ("Mix", "500 Series IO")      # these categories may start at slot 0
+
+
+def _mark(start, end):
+    """Ending Slot box turns light red while Ending < Starting."""
+    ok = _range_ok(start, end)
+    style = ttk.Style(end)
+    style.map("Bad.TCombobox", fieldbackground=[("readonly", "#ffb3b3")])
+    end.config(style="TCombobox" if ok else "Bad.TCombobox")
+
+
+def _link(start, end):
+    """Ending Slot can never be lower than Starting Slot: its list only offers
+    slots from the Starting Slot up, and it follows when Starting Slot rises."""
+    every = [int(v) for v in end.cget("values")]
+
+    def refresh(_ev=None):
+        low = int(start.get())
+        end.config(values=[str(v) for v in every if v >= low])
+        if int(end.get()) < low:
+            end.set(str(low))
+        _mark(start, end)
+
+    start.bind("<<ComboboxSelected>>", refresh, add="+")
+    end.bind("<<ComboboxSelected>>", lambda ev: _mark(start, end), add="+")
+    refresh()
+
+
+def _slots_ok(items):
+    """items = [(start_box, end_box, name), ...]. Last safety check on `next>`."""
+    for start, end, name in items:
+        if not _range_ok(start, end):
+            _mark(start, end)
+            messagebox.showwarning(
+                "Slot range", f"{name}: Ending Slot must not be lower than "
+                              "Starting Slot.")
+            end.focus_set()
+            return False
+    return True
 
 
 def _as_text(box):
@@ -21,7 +60,7 @@ def _as_text(box):
 
 
 def NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
-                page_size=PAGE_SIZE):
+                page_size=PAGE_SIZE, category=""):
     """One page per panel (pages_data[panel_index]): a Node line for every node
     from Starting Node to Ending Node, each with 0..MAX_CLUSTERS cluster lines.
     on_prev runs before the first panel, on_next after the last panel."""
@@ -33,6 +72,31 @@ def NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
     saved_nodes = [by_name.get(f"N{i:02d}", {}) for i in range(first, last + 1)]
     font = ("Segoe UI", 10) 
     node_rows = []                             # one dict per node line
+    zero_ok = category in ZERO_START           # Starting Slot: choose 0 or 1
+    low_slot = 0 if zero_ok else MIN_SLOT      # lowest slot number allowed
+    high_slot = 10 if category == "500 Series IO" else MAX_SLOT
+
+    def end_box(parent, saved_value):
+        """Ending Slot dropdown: Mix 0-12, 500 Series IO 0-10, 800 Series IO 1-12."""
+        values = [str(n) for n in range(low_slot, high_slot + 1)]
+        box = ttk.Combobox(parent, values=values, width=3, state="readonly",
+                           justify="center", font=font)
+        saved_value = str(saved_value)
+        box.set(saved_value if saved_value in values else
+                (DEFAULT_NODE if DEFAULT_NODE in values else values[0]))
+        box.bind("<MouseWheel>", lambda ev: "break")    # wheel only scrolls the page
+        return box
+
+    def start_box(parent, saved_value):
+        """Starting Slot: a 0 / 1 dropdown (first option 0) for Mix and
+        500 Series IO, plain text 1 otherwise."""
+        if not zero_ok:
+            return _as_text(_readonly_box(parent, MIN_SLOT, 5))
+        box = ttk.Combobox(parent, values=("0", "1"), width=3, state="readonly",
+                           justify="center", font=font)
+        box.set(str(saved_value) if str(saved_value) in ("0", "1") else "0")
+        box.bind("<MouseWheel>", lambda ev: "break")    # wheel only scrolls the page
+        return box
 
 
     # ---- one node line (+ its cluster lines) --------------------------------
@@ -47,13 +111,12 @@ def NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
 
         _labeled_box(main, "Node:", _as_text(_readonly_box(main, name, 7)))
 
-        s = _as_text(_readonly_box(main, MIN_SLOT, 5))
+        s = start_box(main, saved.get("Starting Slot", "0"))
         _labeled_box(main, "Starting Slot:", s)
 
-        e = _number_box(main, saved.get("Ending Slot", DEFAULT_NODE),
-                        MIN_SLOT, MAX_SLOT, 5, leading_zero=False)
+        e = end_box(main, saved.get("Ending Slot", DEFAULT_NODE))
         _labeled_box(main, "Ending Slot:", e)
-        _link_range(s, e)
+        _link(s, e)
 
         saved_cl = saved.get("Clusters", [])
         ncl_var = tk.StringVar(value=str(len(saved_cl)))            # initially 0
@@ -78,13 +141,12 @@ def NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
                      ).pack(side="left", padx=(0, 4))
             _labeled_box(line, "Cluster:", _as_text(_readonly_box(line, cname, 9)))
 
-            cs = _as_text(_readonly_box(line, MIN_SLOT, 5))
+            cs = start_box(line, old.get("Starting Slot", "0"))
             _labeled_box(line, "Starting Slot:", cs)
 
-            ce = _number_box(line, old.get("Ending Slot", DEFAULT_NODE),
-                             MIN_SLOT, MAX_SLOT, 5, leading_zero=False)
+            ce = end_box(line, old.get("Ending Slot", DEFAULT_NODE))
             _labeled_box(line, "Ending Slot:", ce)
-            _link_range(cs, ce)
+            _link(cs, ce)
             return {"name": cname, "line": line, "s": cs, "e": ce}
 
         def draw_clusters(*_):
@@ -160,7 +222,7 @@ def NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
             _switch_page(root, lambda: open_panel(panel_index - 1))
 
     def go_next():
-        if not _check_ranges(range_items(), "Slot"):
+        if not _slots_ok(range_items()):
             return
         save()
         if panel_index + 1 < len(pages_data):
@@ -173,6 +235,6 @@ def NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
 
 
 def Interface_006(panel_index, on_prev, on_next, pages_data, on_save,
-                  page_size=PAGE_SIZE):
+                  page_size=PAGE_SIZE, category=""):
     return NodeDetails(panel_index, on_prev, on_next, pages_data, on_save,
-                       page_size)
+                       page_size, category)

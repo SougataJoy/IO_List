@@ -55,7 +55,7 @@ def Interface_01():     # Welcome Page
 #   01 Welcome -> 02 Cover Page Revision -> 03 Slave Card Setting
 #   -> 04 Primary Input -> 05 Document Details -> 06 Node Details (one per
 #   IO list) -> 07 IO Card Selection (one per IO list) -> 08 Channel Input
-#   (one per IO list) -> 09 Output Preview -> 10 Download Final Excel
+#   (one per IO list) -> 08A Progress -> 09 Output Preview -> 10 Download Final Excel
 
 def Interface_02():     # Cover Page Revision Page
     from gui02_CoverPageRevision import Interface_002
@@ -124,7 +124,8 @@ def Interface_06(panel_index=0):    # Node Details Page
         on_next=go_to_interface_07,
         pages_data=PAGES_DATA,
         on_save=save_to_file,
-        page_size=PAGE_SIZE
+        page_size=PAGE_SIZE,
+        category=SAVED_DATA["card_setting"].get("IO Card Category", "")
     )
 
 
@@ -160,10 +161,27 @@ def Interface_08(panel_index=0):    # Channel Input Page (tags, descriptions, ra
     return Interface_008(
         panel_index=panel_index,
         on_prev=lambda: Interface_07(len(PAGES_DATA) - 1).mainloop(),
-        on_next=go_to_interface_09,
+        on_next=go_to_interface_08a,
         pages_data=PAGES_DATA,
         on_save=save_to_file,
         page_size=PAGE_SIZE
+    )
+
+
+def go_to_interface_08a():
+    ''' Callback to close Interface_08 and launch Interface_08A.
+    Saves data to JSON file. '''
+    save_to_file()
+    Interface_08A().mainloop()
+
+
+def Interface_08A():        # Progress Page (builds the output, checks for changes)
+    from gui08A_ProgressPage import Interface_008A
+    return Interface_008A(
+        on_prev=lambda: Interface_08(len(PAGES_DATA) - 1).mainloop(),
+        on_next=go_to_interface_09,
+        get_data=current_data,
+        logo_path=LOGO_PATH
     )
 
 

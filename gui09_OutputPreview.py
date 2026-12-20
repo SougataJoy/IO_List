@@ -4,7 +4,7 @@
 import tkinter as tk
 from tkinter import ttk
 
-from excel_export import create_workbook
+from gui08A_ProgressPage import cached_workbook
 from lib_GUI import _page, _nav_buttons, _switch_page
 from lib_SheetView import SheetView, ZOOM_FIT, ZOOM_PAGE
 
@@ -21,8 +21,8 @@ def OutputPreview(on_prev, on_next, get_data, logo_path=None,
     Nothing is saved here; on_prev / on_next run after this window closes."""
     root = _page("OutputPreview", page_size, False, False)
 
-    # the workbook is built by the same function that writes the .xlsx file
-    wb = create_workbook(get_data(), logo_path)
+    # the workbook built on the progress page (same function that writes the .xlsx)
+    wb = cached_workbook(get_data(), logo_path)
 
     tk.Label(root, text="Output Preview", font=("Segoe UI", 12, "bold")
              ).pack(side="top", pady=(14, 4))

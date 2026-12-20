@@ -62,7 +62,8 @@ def IOCardSelection(panel_index, on_prev, on_next, pages_data, on_save,
         tk.Label(body, text=f"{node['Node']}   ({node.get('Panel Name') or '-'})",
                  font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(8, 2))
         old = {s["Slot"]: s for s in node.get("Slots", [])}
-        for slot in range(1, int(node["Ending Slot"]) + 1):
+        for slot in range(int(node.get("Starting Slot", 1)),
+                          int(node["Ending Slot"]) + 1):
             saved = old.get(slot, {})
             line = tk.Frame(body)
             line.pack(anchor="w", pady=1)
